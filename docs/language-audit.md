@@ -1734,6 +1734,16 @@ the same reason as the other CRI Sofdec units. 46 of 52 functions match; the
 others differ in register assignment or load scheduling, so the unit stays
 `NonMatching`.
 
+## CRI Sofdec memory input unit (movieD)
+
+`src/movieD/cri/sfmem.c` owns movieD `.text 0x374A4--0x375C0` and the
+`SFD_tr_in_mem` transfer table in `.rodata 0x1040--0x1078`: the input module
+of a handle that plays a stream already in memory, which forwards the write
+interface to its output ring buffer and marks that buffer prepared. The PS2
+build carries the same 14 unmangled function names in this order and
+relocations that name the same callees. It is C for the same reason as the
+other CRI Sofdec units. All 14 functions match.
+
 ## CRI Sofdec concatenated playback unit (movieD)
 
 `src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the
