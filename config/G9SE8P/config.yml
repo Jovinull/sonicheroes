@@ -253,6 +253,10 @@ modules:
     - sflib_InitCs
     - sflib_FinishCs
     - SFD_GetTimePerFile
+    - sfaoap_OutputServer
+    - sfaoap_ChkPrepFlg
+    - sfaoap_ChkTermFlg
+    - sfaoap_InitInf
     - SFSET_GetTrHn
     - SFD_GetTmrInf
 - object: files/stage01D.rel
