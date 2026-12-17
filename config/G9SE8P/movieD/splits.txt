@@ -37,3 +37,7 @@ movieD/cri/sfxahn.c:
 movieD/cri/mwply_api.c:
 	.text       start:0x0005980C end:0x0005ACFC
 	.rodata     start:0x00002C40 end:0x00003250
+
+movieD/cri/mwsfsvr.c:
+	.text       start:0x0005ACFC end:0x0005C0B0
+	.rodata     start:0x00003250 end:0x00003338

@@ -1630,6 +1630,20 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
+### CRI Sofdec decode-server unit (movieD)
+
+`movieD/cri/mwsfsvr.c` (`.text` 0x5ACFC-0x5C0B0, `.rodata` 0x3250-0x3338 of
+movieD) holds the Sofdec decode server: `MWSFSVR_*` thread procedures, the
+server-border flags and the per-handle `mwSfdExecDecSvrHndl` state machine. It
+is a reviewed C boundary for the same reasons as the player API unit above and
+uses `-inline deferred` because its 37 GameCube functions are the exact reverse
+of the PS2 order of the same names, and the GameCube bodies inline helpers that
+the PS2 order defines later (`MWSFSVR_GetHnMwplySvrFlg`,
+`MWSFSVR_CheckForceSvrBdr`, `mwlSfdExecDecSvrPrep`). The unit stays
+`NonMatching`: 28 of 37 functions are word-exact in the build, eight more
+differ only in pooled-string offsets, and those offsets and `mwsfd_ExecSvrHndl`
+come from one inline decision that retail does not make (see the unit comment).
+
 ### Complete matrix.cpp reconstruction (2026-10-06)
 
 A local PS2 `SLES_519.50` DWARF query with `stdump` identifies `matrix.cpp`

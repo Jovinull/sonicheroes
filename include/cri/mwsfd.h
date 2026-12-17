@@ -1,0 +1,92 @@
+#ifndef CRI_MWSFD_H
+#define CRI_MWSFD_H
+
+#include "cri/sj.h"
+
+/*
+ * Sofdec player handle (movieD). Only the fields that the reconstructed units
+ * touch are named; the names follow the CRI functions that read or write
+ * them. The handles live in an array of eight 0x228-byte records inside the
+ * library work area (see MwsfdLibWork), which fixes the record size.
+ */
+typedef struct MwsfdObj {
+	s32 unk0;         /* 0x000 */
+	s32 used;         /* 0x004 */
+	s32 stat;         /* 0x008 */
+	s32 sync;         /* 0x00C (compared with 1 by the sync-mode setters) */
+	s32 unk10;        /* 0x010 (HYPOTHESIS: bit rate; mwPlySetReloadTime turns it into bytes) */
+	u8 pad14[0x2C];   /* 0x014 */
+	void* sfd;        /* 0x040 */
+	void* stm;        /* 0x044 */
+	void* adxt;       /* 0x048 */
+	void* lsc;        /* 0x04C */
+	u8 pad50[0xC];    /* 0x050 */
+	s32 reqsvrbdr;    /* 0x05C */
+	s32 mwplysvrflg;  /* 0x060 */
+	s32 sfdsvrflg;    /* 0x064 */
+	s32 unk68;        /* 0x068 */
+	u8 pad6C[0x4];    /* 0x06C */
+	s8 unk70;         /* 0x070 */
+	s8 unk71;         /* 0x071 */
+	s8 unk72;         /* 0x072 */
+	u8 pad73[0x35];   /* 0x073 */
+	void* sfx;        /* 0x0A8 */
+	u8 padAC[0x64];   /* 0x0AC */
+	char* fname;      /* 0x110 */
+	s32 unk114;       /* 0x114 */
+	s32 reqstart;     /* 0x118 */
+	s32 unk11C;       /* 0x11C */
+	s32 unk120;       /* 0x120 */
+	s32 unk124;       /* 0x124 */
+	CriStream* sj128; /* 0x128 (reset before a stream starts; name UNKNOWN) */
+	void* sji;        /* 0x12C */
+	s32 unk130;       /* 0x130 */
+	s32 sjbufsize;    /* 0x134 */
+	u8 pad138[0xB4];  /* 0x138 */
+	s32 sst;          /* 0x1EC (first word of the embedded MWSST object) */
+	u8 pad1F0[0x38];  /* 0x1F0 */
+} MwsfdObj;
+
+typedef MwsfdObj* MwsfdHn;
+
+/* Library work area returned by MWSFLIB_GetLibWorkPtr (fields as used). */
+typedef void (*MwsfdCbFn)(void* obj);
+
+typedef struct MwsfdLibWork {
+	u8 pad0[0x10];    /* 0x00 */
+	s32 decsvr;       /* 0x10 (dec-server mode from the init parameters) */
+	u8 pad14[0x10];   /* 0x14 */
+	s32 reqsvrbdr;    /* 0x24 */
+	u8 pad28[0x18];   /* 0x28 */
+	MwsfdCbFn cbtop;  /* 0x40 */
+	void* cbtopobj;   /* 0x44 */
+	MwsfdCbFn cbend;  /* 0x48 */
+	void* cbendobj;   /* 0x4C */
+	u8 pad50[0x4];    /* 0x50 */
+	s32 svrflg;       /* 0x54 */
+	s32 vsyncflg;     /* 0x58 */
+	u8 pad5C[0xC];    /* 0x5C */
+	MwsfdObj objs[8]; /* 0x68 */
+} MwsfdLibWork;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+MwsfdLibWork* MWSFLIB_GetLibWorkPtr(void);
+void MWSFLIB_SetErrCode(s32 code);
+void MWSFSVM_Error(const char* fmt, ...);
+s32 MWSFSVM_TestAndSet(s32* flag);
+s32 MWSFSVM_LockSync(void);
+void MWSFSVM_UnlockSync(s32 lock);
+s32 MWSFSVM_LockThrd(void);
+void MWSFSVM_UnlockThrd(s32 lock);
+void MWSFSVM_GotoIdleBorder(void);
+
+s32 MWSFD_IsEnableHndl(MwsfdHn mwply);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
