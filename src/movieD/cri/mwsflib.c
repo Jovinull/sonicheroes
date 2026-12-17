@@ -81,7 +81,7 @@ extern const u8 lbl_17_rodata_10C0[];
 extern const u8 SFD_tr_vo_manu[];
 extern const u8 lbl_17_rodata_DF0[];
 extern const u8 lbl_17_rodata_E58[];
-extern const u8 lbl_17_rodata_1378[];
+extern const u8 SFD_tr_uo[];
 
 const void* const mwsfd_trentry[15] = {
 	lbl_17_rodata_1040,
@@ -90,7 +90,7 @@ const void* const mwsfd_trentry[15] = {
 	SFD_tr_vo_manu,
 	lbl_17_rodata_DF0,
 	lbl_17_rodata_E58,
-	lbl_17_rodata_1378,
+	SFD_tr_uo,
 };
 const MwsfdInitSfdPara mwsfd_initsfdpara = { mwsfd_trentry, 59940 };
 const s32 mwsfd_siz_mwplyhn              = sizeof(MwsfdObj);
