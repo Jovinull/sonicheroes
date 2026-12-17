@@ -82,8 +82,8 @@ void fn_17_8EA4(void);
 
 /* Imported vendor entry points, including all forwarded argument registers. */
 void fn_17_10664(void*, s32, s32*, s32*);
-void fn_17_EB0C(void*, float*, float*);
-void fn_17_EB50(void*, float, float);
+void SFXZ_GetZclip(void*, float*, float*);
+void SFXZ_SetZclip(void*, float, float);
 void fn_17_108A8(void*, s32, s32);
 void* fn_80221610(void*, const char*, const char*, void*);
 

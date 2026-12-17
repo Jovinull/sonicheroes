@@ -84,8 +84,8 @@ typedef struct SudTail {
 extern void fn_17_E89C(void*);
 extern void fn_17_E8B8(void*);
 extern void fn_17_10664(void*, void*);
-extern void fn_17_EB0C(void*);
-extern void fn_17_EB50(void*);
+extern void SFXZ_GetZclip(void*);
+extern void SFXZ_SetZclip(void*);
 extern void fn_17_108A8(void*, s32, s32);
 extern void* fn_80221610(void*, const char*, const char*, void*);
 extern s32 strncmp(const char*, const char*, u32);

@@ -96,12 +96,12 @@ void fn_17_8CE0(SfxHandle* handle, SfxFrameInfo* frame, s32* first, s32* second)
 
 void fn_17_8D08(SfxHandle* handle, float* near_z, float* far_z)
 {
-	fn_17_EB0C(handle->convert_handle, near_z, far_z);
+	SFXZ_GetZclip(handle->convert_handle, near_z, far_z);
 }
 
 void fn_17_8D2C(SfxHandle* handle, float near_z, float far_z)
 {
-	fn_17_EB50(handle->convert_handle, near_z, far_z);
+	SFXZ_SetZclip(handle->convert_handle, near_z, far_z);
 }
 
 u32 fn_17_8D50(SfxHandle* handle)

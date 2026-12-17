@@ -30,8 +30,8 @@
  *   fn_17_8D50/fn_17_8D58 SFX_{Get,Set}OutZoffset
  *   fn_17_8D60/fn_17_8D68 SFX_{Get,Set}OutZscale
  *   fn_17_8E94/fn_17_8E9C SFX_{Get,Set}CompoMode
- *   fn_17_10AF4 SFX_GetTypeCcs  fn_17_10B20 SFX_GetTypeDivField
- *   fn_17_10B60 SFX_SetPicUsrDat
+ *   SFX_GetTypeCcs SFX_GetTypeCcs  fn_17_10B20 SFX_GetTypeDivField
+ *   SFX_SetPicUsrDat SFX_SetPicUsrDat
  *   fn_17_9318/fn_17_9384 SFX_MakeTblZ32/16
  *   fn_17_E2D4 SFX_CnvFrmARGB8888  fn_17_AFFC SFX_CnvFrmYUV422
  *   fn_17_A7D8 SFX_CnvFrmY84C44    fn_17_BD80 SFX_CnvFrmARGB8888Mb
@@ -112,9 +112,9 @@ extern void* fn_17_E4E4(void* work, s32 worksize);
 extern void fn_17_E384(void* sfx);
 extern s32 fn_17_E318(void);
 extern void fn_17_E328(s32 sw);
-extern s32 fn_17_10AF4(void* sfx);
+extern s32 SFX_GetTypeCcs(void* sfx);
 extern s32 fn_17_10B20(void* sfx);
-extern void fn_17_10B60(void* sfx, u8* dat, s32 len);
+extern void SFX_SetPicUsrDat(void* sfx, u8* dat, s32 len);
 extern void fn_17_9318(void* sfx, MwsfsfxFrmInf* frm);
 extern void fn_17_9384(void* sfx, MwsfsfxFrmInf* frm);
 extern void fn_17_AE20(void* sfx, MwsfsfxFrmInf* frm, void* out);
@@ -845,12 +845,12 @@ void MWSFD_MakeTblZ32(MwsfdHn mwply, MwsfdFrmInf* frm)
 
 void MWSFSFX_SetPicUsrDat(MwsfdHn mwply, u8* dat, s32 len)
 {
-	fn_17_10B60(mwply->sfx, dat, len);
+	SFX_SetPicUsrDat(mwply->sfx, dat, len);
 }
 
 s32 MWSFSFX_IsFrmCcs(MwsfdHn mwply)
 {
-	return fn_17_10AF4(mwply->sfx);
+	return SFX_GetTypeCcs(mwply->sfx);
 }
 
 s32 MWSFD_IsFrmDivField(MwsfdHn mwply)
