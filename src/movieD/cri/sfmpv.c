@@ -524,23 +524,23 @@ MPV MPV_Create(void);                                                    /* crea
 s32 MPV_Destroy(MPV mpv);                                                /* destroy */
 s32 MPV_SetErrFunc(MPV mpv, void (*fn)(void* obj, s32 code), void* obj); /* set error callback */
 s32 MPV_SetCond(MPV mpv, s32 id, s32 val);                               /* set condition */
-s32 fn_17_1A030(MPV mpv, CriChunk* ck, s32* hdsiz);                      /* decode headers */
+s32 MPV_DecodePicAtr(MPV mpv, CriChunk* ck, s32* hdsiz);                 /* decode headers */
 s32 MPV_DecodeFrmSj(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);              /* decode a picture */
 s32 MPV_SkipFrmSj(MPV mpv, SjObj* sj);                                   /* skip a picture */
 void MPV_GetLinkFlg(MPV mpv, s32* err, s32* errtype);                    /* get the error state */
 void MPV_GetDctCnt(MPV mpv, s32* a, s32* b);
-s32 MPV_IsEmptyBpic(s8* addr, s32 size, s32 npix);                 /* is an empty B picture */
-s32 MPV_CheckDelim(u8* ptr);                                       /* delimiter kind at ptr */
-s32 MPV_Init(s32 nhn, void* work);                                 /* init */
-void MPV_Finish(void);                                             /* finish */
-void fn_17_1A930(MPV mpv, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* set user data output */
-s32 MPV_GetBitRate(MPV mpv, s32* fps);                             /* get the frame rate */
+s32 MPV_IsEmptyBpic(s8* addr, s32 size, s32 npix);                  /* is an empty B picture */
+s32 MPV_CheckDelim(u8* ptr);                                        /* delimiter kind at ptr */
+s32 MPV_Init(s32 nhn, void* work);                                  /* init */
+void MPV_Finish(void);                                              /* finish */
+void MPV_SetUsrSj(MPV mpv, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* set user data output */
+s32 MPV_GetBitRate(MPV mpv, s32* fps);                              /* get the frame rate */
 void MPV_GetVbvBufSiz(MPV mpv, s32* bitrate, s32* unk, s32* vbvsiz);
-s32 fn_17_1A160(MPV mpv, SjObj* sj);              /* decode the headers of a stream */
-void fn_17_1A91C(MPV mpv, u8* buf, s32 size);     /* set the user data buffer */
-void fn_17_1A8F8(MPV mpv, s32 id, s32* len);      /* get the user data length */
-s32 MPV_GetPicAtr(MPV mpv, SfmpvPicAtr* atr);     /* get the picture attributes */
-u8* MPV_BsearchDelim(u8* end, s32 len, s32 kind); /* search a delimiter backwards */
+s32 MPV_DecodePicAtrSj(MPV mpv, SjObj* sj);        /* decode the headers of a stream */
+void MPV_SetPicUsrBuf(MPV mpv, u8* buf, s32 size); /* set the user data buffer */
+void MPV_GetPicUsr(MPV mpv, u8** buf, s32* len);   /* get the user data length */
+s32 MPV_GetPicAtr(MPV mpv, SfmpvPicAtr* atr);      /* get the picture attributes */
+u8* MPV_BsearchDelim(u8* end, s32 len, s32 kind);  /* search a delimiter backwards */
 
 s32 sfmpv_IsSkip(SfdObj* sfd, CriChunk* ck);
 s32 sfmpv_IsDefect(SfdObj* sfd, s32 ptype);
@@ -775,7 +775,7 @@ s32 SFD_SetVideoUsrSj(SfdObj* sfd, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 	if (SFLIB_CheckHn(sfd) != 0) {
 		return SFLIB_SetErr(NULL, SFMPV_ERR_SETVIDEOUSRSJ);
 	}
-	fn_17_1A930(SFMPV_WK(sfd)->mpv, arg1, arg2, arg3, arg4);
+	MPV_SetUsrSj(SFMPV_WK(sfd)->mpv, arg1, arg2, arg3, arg4);
 	return 0;
 }
 
@@ -1477,16 +1477,16 @@ s32 sfmpv_DecodePicAtr(SfdObj* sfd, CriChunk* ck, SjObj* sj, s32 first)
 	wk  = SFMPV_WK(sfd);
 	mpv = wk->mpv;
 	atr = &wk->atr;
-	fn_17_1A91C(mpv, wk->usr.cur, wk->usr.size);
+	MPV_SetPicUsrBuf(mpv, wk->usr.cur, wk->usr.size);
 	rtot = fn_80220BF0(sj, 0, 1);
-	err  = fn_17_1A160(mpv, sj);
+	err  = MPV_DecodePicAtrSj(mpv, sj);
 	rtot = fn_80220BF0(sj, 0, 1) - rtot;
 	ret  = sfmpv_ChkMpvErr(sfd, err, rtot, SFMPV_ERR_DECHD);
 	sfmpv_AddRtotSj(sfd, rtot);
 	if (ret != 0) {
 		return ret;
 	}
-	fn_17_1A8F8(mpv, 0, &wk->usr.len);
+	MPV_GetPicUsr(mpv, NULL, &wk->usr.len);
 	if (MPV_GetPicAtr(mpv, atr) != 0) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_PICATR);
 	}
@@ -2766,7 +2766,7 @@ s32 sfmpv_ReprocessShc(SfdObj* sfd, SfmpvWork* wk, s32* reproc)
 	ck.addr        = (s8*)hd->shc;
 	sfd->tim.hdttu = hd->ttu;
 	ck.size        = hd->shclen;
-	if (fn_17_1A030(mpv, &ck, &hdsiz) != 0) {
+	if (MPV_DecodePicAtr(mpv, &ck, &hdsiz) != 0) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_REPROC);
 	}
 	*reproc = 1;
