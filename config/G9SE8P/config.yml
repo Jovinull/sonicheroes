@@ -211,6 +211,13 @@ modules:
     - fn_17_5160C
     - fn_17_51610
     - mwPlySwitchToIdle
+    - fn_17_4FE6C
+    - UTY_AddTsum
+    - UTY_InitTsum
+    - UTY_TmrToSec
+    - UTY_TmrToMsec
+    - UTY_TmrToUsec
+    - UTY_SetTmrUnit
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt

@@ -12,6 +12,7 @@ extern s32 __float_huge[];
 double __frsqrte(double x);
 double __fabs(double x);
 double atan(double x);
+double floor(double x);
 
 extern inline double sqrt(double x)
 {

@@ -1695,6 +1695,23 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI utility units (movieD)
+
+`src/movieD/cri/utytime.c` (`.text 0x4FC4C--0x4FCD4`, `.rodata
+0x1628--0x1630`), `utymem.c` (`.text 0x4FCD4--0x4FE10`), `utymdiv.c` (`.text
+0x4FE10--0x4FF74`, `.rodata 0x1630--0x1640`), `utytmr.c` (`.text
+0x4FF74--0x501D4`, `.bss 0x1B838--0x1B848`) and `utygqr.c` (`.text
+0x501D4--0x5023C`) hold the CRI `UTY_*` helpers: time comparison, word copy
+and fill, mul-div, the time-base timer with its running sums, and a GC-only
+save/restore of GQR2..GQR7. They are C for the same reason as the CRI Sofdec
+units (CRI C middleware; the PS2 build carries the same unmangled `UTY_*`
+names). The PS2 build keeps the first four groups in separate places; a
+boundary between `UTY_CmpTime` and `UTY_MulDivRound` is verified by their two
+copies of the int-to-double constant, and `utygqr.c` is separate because
+CodeWarrior emits its asm functions before deferred C functions, so they
+could not follow the timer functions in one unit. The other boundaries and
+all five file names are hypotheses. All five units are `Matching`.
+
 ## CRI Sofdec frame unit (movieD)
 
 `src/movieD/cri/mwsffrm.c` owns movieD `.text 0x5023C--0x5157C` and
