@@ -520,19 +520,19 @@ extern const s32 SFTIM_prate[9];
 extern const u8 SFD_tr_ad_adxt[];
 
 /* GameCube MPEG video decoder (address names). */
-MPV fn_17_1AFDC(void);                                                   /* create */
-s32 fn_17_1ABEC(MPV mpv);                                                /* destroy */
+MPV MPV_Create(void);                                                    /* create */
+s32 MPV_Destroy(MPV mpv);                                                /* destroy */
 s32 MPV_SetErrFunc(MPV mpv, void (*fn)(void* obj, s32 code), void* obj); /* set error callback */
-s32 fn_17_1A9BC(MPV mpv, s32 id, s32 val);                               /* set condition */
+s32 MPV_SetCond(MPV mpv, s32 id, s32 val);                               /* set condition */
 s32 fn_17_1A030(MPV mpv, CriChunk* ck, s32* hdsiz);                      /* decode headers */
 s32 MPV_DecodeFrmSj(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);              /* decode a picture */
 s32 MPV_SkipFrmSj(MPV mpv, SjObj* sj);                                   /* skip a picture */
 void MPV_GetLinkFlg(MPV mpv, s32* err, s32* errtype);                    /* get the error state */
-void fn_17_1ACD4(MPV mpv, s32* a, s32* b);
+void MPV_GetDctCnt(MPV mpv, s32* a, s32* b);
 s32 MPV_IsEmptyBpic(s8* addr, s32 size, s32 npix);                 /* is an empty B picture */
 s32 MPV_CheckDelim(u8* ptr);                                       /* delimiter kind at ptr */
-s32 fn_17_1BAC8(s32 nhn, void* work);                              /* init */
-void fn_17_1B0E8(void);                                            /* finish */
+s32 MPV_Init(s32 nhn, void* work);                                 /* init */
+void MPV_Finish(void);                                             /* finish */
 void fn_17_1A930(MPV mpv, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* set user data output */
 s32 MPV_GetBitRate(MPV mpv, s32* fps);                             /* get the frame rate */
 void MPV_GetVbvBufSiz(MPV mpv, s32* bitrate, s32* unk, s32* vbvsiz);
@@ -745,7 +745,7 @@ s32 SFD_SetMpvCond(SfdObj* sfd, s32 id, s32 val)
 	if (id == SFMPV_MPVCOND_Y16) {
 		val = 0;
 	}
-	if (fn_17_1A9BC(mpv, id, val) != 0) {
+	if (MPV_SetCond(mpv, id, val) != 0) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_MPVCOND);
 	}
 	return 0;
@@ -813,7 +813,7 @@ s32 SFMPV_Init(void)
 		for (;;) {
 		}
 	}
-	ret = fn_17_1BAC8(SFMPV_HN_MAX, &sfmpv_work);
+	ret = MPV_Init(SFMPV_HN_MAX, &sfmpv_work);
 	if (ret != 0) {
 		err = SFMPV_ERR_INIT;
 		if (ret == SFMPV_MPVERR_WORK) {
@@ -845,7 +845,7 @@ s32 sfmpv_ChkFatal(void)
 
 s32 SFMPV_Finish(void)
 {
-	fn_17_1B0E8();
+	MPV_Finish();
 	return 0;
 }
 
@@ -2240,7 +2240,7 @@ s32 sfmpv_DecodeFrm(SfdObj* sfd, SjObj* sj)
 			} else {
 				SFMPVF_StbyFrm(frm);
 			}
-			fn_17_1ACD4(mpv, &sfd->unk954, &sfd->unk958);
+			MPV_GetDctCnt(mpv, &sfd->unk954, &sfd->unk958);
 			SFPLY_AddDecPic(sfd, 1, atr->ptype);
 			wk->nlate = 0;
 		}
@@ -2409,23 +2409,23 @@ s32 SFMPV_Create(SfdObj* sfd)
 	if (ret != 0) {
 		return ret;
 	}
-	mpv = fn_17_1AFDC();
+	mpv = MPV_Create();
 	if (mpv == NULL) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_CREATE);
 	}
 	if (MPV_SetErrFunc(mpv, sfmpv_ErrFn, sfd) != 0) {
-		fn_17_1ABEC(mpv);
+		MPV_Destroy(mpv);
 		return SFLIB_SetErr(sfd, SFMPV_ERR_ERRFN);
 	}
-	fn_17_1A9BC(mpv, 1, SFSET_GetCond(sfd, 0));
-	fn_17_1A9BC(mpv, 2, SFSET_GetCond(sfd, 1));
-	fn_17_1A9BC(mpv, 3, 0);
-	fn_17_1A9BC(mpv, 4, 0);
-	fn_17_1A9BC(mpv, 5, 0);
-	fn_17_1A9BC(mpv, 6, sfd->unk38);
-	fn_17_1A9BC(mpv, 7, 0x7FFFFFFF);
-	fn_17_1A9BC(mpv, 8, 0);
-	fn_17_1A9BC(mpv, 9, 0);
+	MPV_SetCond(mpv, 1, SFSET_GetCond(sfd, 0));
+	MPV_SetCond(mpv, 2, SFSET_GetCond(sfd, 1));
+	MPV_SetCond(mpv, 3, 0);
+	MPV_SetCond(mpv, 4, 0);
+	MPV_SetCond(mpv, 5, 0);
+	MPV_SetCond(mpv, 6, sfd->unk38);
+	MPV_SetCond(mpv, 7, 0x7FFFFFFF);
+	MPV_SetCond(mpv, 8, 0);
+	MPV_SetCond(mpv, 9, 0);
 	wk->mpv = mpv;
 	return 0;
 }
@@ -2607,7 +2607,7 @@ s32 SFMPV_Destroy(SfdObj* sfd)
 
 s32 sfmpv_DestroySub(MPV mpv)
 {
-	return fn_17_1ABEC(mpv);
+	return MPV_Destroy(mpv);
 }
 
 s32 SFMPV_Standby(SfdObj* sfd)
