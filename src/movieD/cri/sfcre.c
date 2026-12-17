@@ -160,6 +160,356 @@ SfcreAauHdr sfcre_aauhdr;
 static SfcreFhd sfcre_fhd;
 static u8 sfcre_adxbuf[SFCRE_HDR_MAX];
 
+void SFD_AnalyCreInf(u8* buf, s32 len, SfdCreInf* inf)
+{
+	s32 cs;
+
+	SFLIB_LockCs(&cs);
+	sfcre_AnalyCreInf(buf, len, inf);
+	if (inf->mpv != NULL || inf->adx != NULL || inf->packsiz == -1) {
+		inf->hdrok = 1;
+	}
+	if (inf->mpv == SFD_tr_vd_mpv
+	    && ((inf->width + 15) / 16) * ((inf->height + 15) / 16) > SFCRE_MAX_MB) {
+		inf->mpv = NULL;
+	}
+	if (inf->mpv != NULL || inf->adx != NULL) {
+		inf->playable = 1;
+	}
+	SFLIB_UnlockCs(&cs);
+}
+
+void sfcre_AnalyCreInf(u8* buf, s32 len, SfdCreInf* inf)
+{
+	sfcre_SetDflCreInf(inf);
+	if (sfcre_AnalyMps(buf, len, inf) != 0) {
+		return;
+	}
+	if (sfcre_AnalyMpv(buf, len, inf) != 0) {
+		return;
+	}
+	if (sfcre_AnalyAdx(buf, len, inf) != 0) {
+		return;
+	}
+	if (sfcre_AnalyMpa(buf, len, inf) != 0) {
+		return;
+	}
+}
+
+void sfcre_SetDflCreInf(SfdCreInf* inf)
+{
+	memset(inf, 0, sizeof(SfdCreInf));
+	inf->hdrok    = 0;
+	inf->playable = 0;
+	inf->mps      = NULL;
+	inf->mpv      = NULL;
+	inf->adx      = NULL;
+	inf->packsiz  = 0;
+	inf->width    = 0;
+	inf->height   = 0;
+	inf->byterate = 0;
+	inf->picrate  = 0;
+	inf->vbvsiz   = 0;
+	inf->nch      = 0;
+	inf->sfreq    = 0;
+}
+
+s32 sfcre_AnalyMps(u8* buf, s32 len, SfdCreInf* inf)
+{
+	s32 muxrate;
+	s32 packsiz;
+
+	packsiz = sfcre_AnalyPackSiz(buf, len, &muxrate);
+	if (packsiz == 0) {
+		return 0;
+	}
+	inf->packsiz = packsiz;
+	if (packsiz == -1) {
+		return 1;
+	}
+	if (muxrate != -1 && muxrate > 0) {
+		inf->byterate = muxrate * 50;
+	}
+	inf->mps = SFD_tr_sd_mps;
+	sfcre_AnalySfh(buf, len, inf);
+	sfcre_AnalyAudio(buf, len, inf);
+	sfcre_AnalyMpv(buf, len, inf);
+	return 1;
+}
+
+s32 sfcre_AnalyPackSiz(u8* buf, s32 len, s32* muxrate)
+{
+	u8* pack1;
+	u8* pack2;
+	u8* pack3;
+	s32 rest;
+	s32 size;
+
+	*muxrate = 0;
+	pack1    = sfcre_SearchMpsDelim(buf, len, SFCRE_MPS_DELIM_PACK);
+	if (pack1 == NULL) {
+		return 0;
+	}
+	rest  = len - (pack1 - buf);
+	pack2 = sfcre_SearchMpsDelim(pack1 + 1, len - (pack1 - buf) - 1, SFCRE_MPS_DELIM_PACK);
+	if (pack2 == NULL) {
+		return 0;
+	}
+	pack3 = sfcre_SearchMpsDelim(pack2 + 1, len - (pack2 - buf) - 1, SFCRE_MPS_DELIM_PACK);
+	if (pack3 == NULL) {
+		return 0;
+	}
+	size = pack2 - pack1;
+	if (size != pack3 - pack2) {
+		return -1;
+	}
+	if ((pack1 - buf) % size != 0) {
+		return -1;
+	}
+	sfcre_AnalyMuxRate(pack1, rest, muxrate);
+	return size;
+}
+
+void sfcre_AnalyMuxRate(u8* buf, s32 len, s32* muxrate)
+{
+	MpsHn mps;
+	s32 hdlen;
+	s32 flag;
+	SfcreMpsPackHd packhd;
+
+	mps = MPS_Create();
+	if (mps == NULL) {
+		return;
+	}
+	MPS_DecHd(mps, buf, len, &hdlen, &flag);
+	if (flag & SFCRE_MPS_DELIM_PACK) {
+		MPS_GetPackHd(mps, &packhd);
+		MPS_Destroy(mps);
+		*muxrate = packhd.muxrate;
+	}
+}
+
+void sfcre_AnalySfh(u8* buf, s32 len, SfdCreInf* inf)
+{
+	s32 packsiz;
+	s32 i;
+	SfcreFhd* fhd;
+
+	i       = 0;
+	packsiz = inf->packsiz;
+	for (;;) {
+		if (SFHDS_IsSfdHeader(buf, len) != 0) {
+			break;
+		}
+		buf += packsiz;
+		len -= packsiz;
+		if (i >= SFCRE_SFH_SEARCH || len <= 0) {
+			return;
+		}
+		i++;
+	}
+	fhd = &sfcre_fhd;
+	sfcre_ProcessHdr(buf, len, fhd);
+	if (fhd->valid != 0 && fhd->byterate > 0) {
+		inf->byterate = fhd->byterate;
+	}
+}
+
+void sfcre_ProcessHdr(u8* buf, s32 len, SfcreFhd* fhd)
+{
+	s32 n;
+
+	n = SFCRE_HDR_MAX;
+	if (len < SFCRE_HDR_MAX) {
+		n = len;
+	}
+	MEM_Copy(fhd->hdr, buf, n);
+	fhd->len = n;
+	SFHDS_ProcessHdr(fhd);
+}
+
+void sfcre_AnalyAudio(u8* buf, s32 len, SfdCreInf* inf)
+{
+	u8* end;
+	s32 packsiz;
+	u8* pket;
+	u8* data;
+	s32 n;
+	s32 d;
+
+	end     = buf + len;
+	packsiz = inf->packsiz;
+	while (len > 0) {
+		pket = sfcre_SearchMpsDelim(buf, len, SFCRE_MPS_DELIM_PKET);
+		if (pket == NULL) {
+			return;
+		}
+		if (pket[3] >= 0xC0 && pket[3] <= 0xDF) {
+			data = sfcre_GetPketData(pket, end - pket);
+			n    = packsiz;
+			if (end - data < packsiz) {
+				n = end - data;
+			}
+			if (sfcre_AnalyAdx(data, n, inf) != 0) {
+				return;
+			}
+			if (sfcre_AnalyMpa(data, n, inf) != 0) {
+				return;
+			}
+		}
+		d = pket - buf;
+		buf += d + 1;
+		len -= d + 1;
+	}
+}
+
+u8* sfcre_SearchMpsDelim(u8* buf, s32 len, s32 delim)
+{
+	for (; len >= 4; buf++, len--) {
+		if (delim == MPS_CheckDelim(buf)) {
+			return buf;
+		}
+	}
+	return NULL;
+}
+
+u8* sfcre_GetPketData(u8* pket, s32 len)
+{
+	MpsHn mps;
+	s32 hdlen;
+	s32 flag;
+	s32 n;
+
+	mps = MPS_Create();
+	if (mps == NULL) {
+		n = 6;
+		if (len <= 6) {
+			n = len;
+		}
+		return pket + n;
+	}
+	MPS_DecHd(mps, pket, len, &hdlen, &flag);
+	MPS_Destroy(mps);
+	return pket + hdlen;
+}
+
+s32 sfcre_AnalyAdx(u8* buf, s32 len, SfdCreInf* inf)
+{
+	if (sfcre_AnalyAdxAlign4(buf, len, inf) != 0) {
+		return 1;
+	}
+	if (sfcre_AnalyAdxAlign4(buf + 2, len - 2, inf) != 0) {
+		return 1;
+	}
+	if (sfcre_AnalyAdxAlign4(buf + 1, len - 1, inf) != 0) {
+		return 1;
+	}
+	if (sfcre_AnalyAdxAlign4(buf + 3, len - 3, inf) != 0) {
+		return 1;
+	}
+	return 0;
+}
+
+s32 sfcre_AnalyAdxAlign4(u8* buf, s32 len, SfdCreInf* inf)
+{
+	s32 hdrsiz;
+	s32 n;
+	u8* p;
+
+	n = (len < SFCRE_HDR_MAX) ? len : SFCRE_HDR_MAX;
+	memcpy(sfcre_adxbuf, buf, n);
+	for (p = sfcre_adxbuf; n > 0; p += 4, n -= 4) {
+		if (SFADXT_IsHeader(p, n, &hdrsiz) != 0) {
+			inf->adx   = SFD_tr_ad_adxt;
+			inf->nch   = p[7];
+			inf->sfreq = (p[8] << 24) | (p[9] << 16) | (p[10] << 8) | p[11];
+			return 1;
+		}
+	}
+	return 0;
+}
+
+s32 SFCRE_AnalyMpaBitrate(u8* buf, s32 len)
+{
+	SfcreAauHdr hdr;
+	s32 bitrate;
+
+	if (sfcre_SerachMpaAau(&hdr, buf, len) == NULL) {
+		return -1;
+	}
+	bitrate = sfcre_aau_bitrate[hdr.layer][hdr.bitrate];
+	if (bitrate == -1) {
+		return -1;
+	}
+	return bitrate * 1000;
+}
+
+s32 SFCRE_AnalyAauSiz(u8* buf, s32 len)
+{
+	SfcreAauHdr hdr;
+	s32 bitrate;
+
+	if (sfcre_SerachMpaAau(&hdr, buf, len) == NULL) {
+		return -1;
+	}
+	bitrate = sfcre_aau_bitrate[hdr.layer][hdr.bitrate];
+	if (bitrate == -1) {
+		return -1;
+	}
+	return bitrate * (sfcre_aau_const_siz[hdr.layer] * 1000) / (sfcre_aau_freq[hdr.sfreq] * 8);
+}
+
+s32 sfcre_AnalyMpa(u8* buf, s32 len, SfdCreInf* inf)
+{
+	SfcreAauHdr hdr;
+
+	if (sfcre_SerachMpaAau(&hdr, buf, len) != NULL) {
+		if (hdr.layer == 2 && hdr.bitrate != 0 && hdr.sfreq == 0) {
+			inf->nch   = sfcre_aau_ch[hdr.mode];
+			inf->sfreq = sfcre_aau_freq[hdr.sfreq];
+		}
+		sfcre_aauhdr = hdr;
+		return 1;
+	}
+	return 0;
+}
+
+u8* sfcre_SerachMpaAau(SfcreAauHdr* hdr, u8* buf, s32 len)
+{
+	for (; len >= 4; len--, buf++) {
+		if (buf[0] != 0xFF || (buf[1] & 0xF8) != 0xF8) {
+			continue;
+		}
+		sfcre_ReadAauHdr(hdr, buf);
+		if (hdr->layer != 0 && hdr->bitrate != 0xF && hdr->sfreq != 3) {
+			return buf;
+		}
+	}
+	return NULL;
+}
+
+void sfcre_ReadAauHdr(SfcreAauHdr* hdr, u8* data)
+{
+	u8 b1;
+	u8 b2;
+	u8 b3;
+
+	b1             = data[1];
+	b2             = data[2];
+	b3             = data[3];
+	hdr->layer     = (b1 >> 1) & 3;
+	hdr->protect   = b1 & 1;
+	hdr->bitrate   = (b2 >> 4) & 0xF;
+	hdr->sfreq     = (b2 >> 2) & 3;
+	hdr->padding   = (b2 >> 1) & 1;
+	hdr->priv      = b2 & 1;
+	hdr->mode      = (b3 >> 6) & 3;
+	hdr->modeext   = (b3 >> 4) & 3;
+	hdr->copyright = (b3 >> 3) & 1;
+	hdr->original  = (b3 >> 2) & 1;
+	hdr->emphasis  = b3 & 3;
+}
+
 s32 sfcre_AnalyMpv(u8* buf, s32 len, SfdCreInf* inf)
 {
 	u8* seq;
@@ -208,354 +558,4 @@ s32 sfcre_AnalyMpv(u8* buf, s32 len, SfdCreInf* inf)
 		break;
 	}
 	return 1;
-}
-
-void sfcre_ReadAauHdr(SfcreAauHdr* hdr, u8* data)
-{
-	u8 b1;
-	u8 b2;
-	u8 b3;
-
-	b1             = data[1];
-	b2             = data[2];
-	b3             = data[3];
-	hdr->layer     = (b1 >> 1) & 3;
-	hdr->protect   = b1 & 1;
-	hdr->bitrate   = (b2 >> 4) & 0xF;
-	hdr->sfreq     = (b2 >> 2) & 3;
-	hdr->padding   = (b2 >> 1) & 1;
-	hdr->priv      = b2 & 1;
-	hdr->mode      = (b3 >> 6) & 3;
-	hdr->modeext   = (b3 >> 4) & 3;
-	hdr->copyright = (b3 >> 3) & 1;
-	hdr->original  = (b3 >> 2) & 1;
-	hdr->emphasis  = b3 & 3;
-}
-
-u8* sfcre_SerachMpaAau(SfcreAauHdr* hdr, u8* buf, s32 len)
-{
-	for (; len >= 4; len--, buf++) {
-		if (buf[0] != 0xFF || (buf[1] & 0xF8) != 0xF8) {
-			continue;
-		}
-		sfcre_ReadAauHdr(hdr, buf);
-		if (hdr->layer != 0 && hdr->bitrate != 0xF && hdr->sfreq != 3) {
-			return buf;
-		}
-	}
-	return NULL;
-}
-
-s32 sfcre_AnalyMpa(u8* buf, s32 len, SfdCreInf* inf)
-{
-	SfcreAauHdr hdr;
-
-	if (sfcre_SerachMpaAau(&hdr, buf, len) != NULL) {
-		if (hdr.layer == 2 && hdr.bitrate != 0 && hdr.sfreq == 0) {
-			inf->nch   = sfcre_aau_ch[hdr.mode];
-			inf->sfreq = sfcre_aau_freq[hdr.sfreq];
-		}
-		sfcre_aauhdr = hdr;
-		return 1;
-	}
-	return 0;
-}
-
-s32 SFCRE_AnalyAauSiz(u8* buf, s32 len)
-{
-	SfcreAauHdr hdr;
-	s32 bitrate;
-
-	if (sfcre_SerachMpaAau(&hdr, buf, len) == NULL) {
-		return -1;
-	}
-	bitrate = sfcre_aau_bitrate[hdr.layer][hdr.bitrate];
-	if (bitrate == -1) {
-		return -1;
-	}
-	return bitrate * (sfcre_aau_const_siz[hdr.layer] * 1000) / (sfcre_aau_freq[hdr.sfreq] * 8);
-}
-
-s32 SFCRE_AnalyMpaBitrate(u8* buf, s32 len)
-{
-	SfcreAauHdr hdr;
-	s32 bitrate;
-
-	if (sfcre_SerachMpaAau(&hdr, buf, len) == NULL) {
-		return -1;
-	}
-	bitrate = sfcre_aau_bitrate[hdr.layer][hdr.bitrate];
-	if (bitrate == -1) {
-		return -1;
-	}
-	return bitrate * 1000;
-}
-
-s32 sfcre_AnalyAdxAlign4(u8* buf, s32 len, SfdCreInf* inf)
-{
-	s32 hdrsiz;
-	s32 n;
-	u8* p;
-
-	n = (len < SFCRE_HDR_MAX) ? len : SFCRE_HDR_MAX;
-	memcpy(sfcre_adxbuf, buf, n);
-	for (p = sfcre_adxbuf; n > 0; p += 4, n -= 4) {
-		if (SFADXT_IsHeader(p, n, &hdrsiz) != 0) {
-			inf->adx   = SFD_tr_ad_adxt;
-			inf->nch   = p[7];
-			inf->sfreq = (p[8] << 24) | (p[9] << 16) | (p[10] << 8) | p[11];
-			return 1;
-		}
-	}
-	return 0;
-}
-
-s32 sfcre_AnalyAdx(u8* buf, s32 len, SfdCreInf* inf)
-{
-	if (sfcre_AnalyAdxAlign4(buf, len, inf) != 0) {
-		return 1;
-	}
-	if (sfcre_AnalyAdxAlign4(buf + 2, len - 2, inf) != 0) {
-		return 1;
-	}
-	if (sfcre_AnalyAdxAlign4(buf + 1, len - 1, inf) != 0) {
-		return 1;
-	}
-	if (sfcre_AnalyAdxAlign4(buf + 3, len - 3, inf) != 0) {
-		return 1;
-	}
-	return 0;
-}
-
-u8* sfcre_GetPketData(u8* pket, s32 len)
-{
-	MpsHn mps;
-	s32 hdlen;
-	s32 flag;
-	s32 n;
-
-	mps = MPS_Create();
-	if (mps == NULL) {
-		n = 6;
-		if (len <= 6) {
-			n = len;
-		}
-		return pket + n;
-	}
-	MPS_DecHd(mps, pket, len, &hdlen, &flag);
-	MPS_Destroy(mps);
-	return pket + hdlen;
-}
-
-u8* sfcre_SearchMpsDelim(u8* buf, s32 len, s32 delim)
-{
-	for (; len >= 4; buf++, len--) {
-		if (delim == MPS_CheckDelim(buf)) {
-			return buf;
-		}
-	}
-	return NULL;
-}
-
-void sfcre_AnalyAudio(u8* buf, s32 len, SfdCreInf* inf)
-{
-	u8* end;
-	s32 packsiz;
-	u8* pket;
-	u8* data;
-	s32 n;
-	s32 d;
-
-	end     = buf + len;
-	packsiz = inf->packsiz;
-	while (len > 0) {
-		pket = sfcre_SearchMpsDelim(buf, len, SFCRE_MPS_DELIM_PKET);
-		if (pket == NULL) {
-			return;
-		}
-		if (pket[3] >= 0xC0 && pket[3] <= 0xDF) {
-			data = sfcre_GetPketData(pket, end - pket);
-			n    = packsiz;
-			if (end - data < packsiz) {
-				n = end - data;
-			}
-			if (sfcre_AnalyAdx(data, n, inf) != 0) {
-				return;
-			}
-			if (sfcre_AnalyMpa(data, n, inf) != 0) {
-				return;
-			}
-		}
-		d = pket - buf;
-		buf += d + 1;
-		len -= d + 1;
-	}
-}
-
-void sfcre_ProcessHdr(u8* buf, s32 len, SfcreFhd* fhd)
-{
-	s32 n;
-
-	n = SFCRE_HDR_MAX;
-	if (len < SFCRE_HDR_MAX) {
-		n = len;
-	}
-	MEM_Copy(fhd->hdr, buf, n);
-	fhd->len = n;
-	SFHDS_ProcessHdr(fhd);
-}
-
-void sfcre_AnalySfh(u8* buf, s32 len, SfdCreInf* inf)
-{
-	s32 packsiz;
-	s32 i;
-	SfcreFhd* fhd;
-
-	i       = 0;
-	packsiz = inf->packsiz;
-	for (;;) {
-		if (SFHDS_IsSfdHeader(buf, len) != 0) {
-			break;
-		}
-		buf += packsiz;
-		len -= packsiz;
-		if (i >= SFCRE_SFH_SEARCH || len <= 0) {
-			return;
-		}
-		i++;
-	}
-	fhd = &sfcre_fhd;
-	sfcre_ProcessHdr(buf, len, fhd);
-	if (fhd->valid != 0 && fhd->byterate > 0) {
-		inf->byterate = fhd->byterate;
-	}
-}
-
-void sfcre_AnalyMuxRate(u8* buf, s32 len, s32* muxrate)
-{
-	MpsHn mps;
-	s32 hdlen;
-	s32 flag;
-	SfcreMpsPackHd packhd;
-
-	mps = MPS_Create();
-	if (mps == NULL) {
-		return;
-	}
-	MPS_DecHd(mps, buf, len, &hdlen, &flag);
-	if (flag & SFCRE_MPS_DELIM_PACK) {
-		MPS_GetPackHd(mps, &packhd);
-		MPS_Destroy(mps);
-		*muxrate = packhd.muxrate;
-	}
-}
-
-s32 sfcre_AnalyPackSiz(u8* buf, s32 len, s32* muxrate)
-{
-	u8* pack1;
-	u8* pack2;
-	u8* pack3;
-	s32 rest;
-	s32 size;
-
-	*muxrate = 0;
-	pack1    = sfcre_SearchMpsDelim(buf, len, SFCRE_MPS_DELIM_PACK);
-	if (pack1 == NULL) {
-		return 0;
-	}
-	rest  = len - (pack1 - buf);
-	pack2 = sfcre_SearchMpsDelim(pack1 + 1, len - (pack1 - buf) - 1, SFCRE_MPS_DELIM_PACK);
-	if (pack2 == NULL) {
-		return 0;
-	}
-	pack3 = sfcre_SearchMpsDelim(pack2 + 1, len - (pack2 - buf) - 1, SFCRE_MPS_DELIM_PACK);
-	if (pack3 == NULL) {
-		return 0;
-	}
-	size = pack2 - pack1;
-	if (size != pack3 - pack2) {
-		return -1;
-	}
-	if ((pack1 - buf) % size != 0) {
-		return -1;
-	}
-	sfcre_AnalyMuxRate(pack1, rest, muxrate);
-	return size;
-}
-
-s32 sfcre_AnalyMps(u8* buf, s32 len, SfdCreInf* inf)
-{
-	s32 muxrate;
-	s32 packsiz;
-
-	packsiz = sfcre_AnalyPackSiz(buf, len, &muxrate);
-	if (packsiz == 0) {
-		return 0;
-	}
-	inf->packsiz = packsiz;
-	if (packsiz == -1) {
-		return 1;
-	}
-	if (muxrate != -1 && muxrate > 0) {
-		inf->byterate = muxrate * 50;
-	}
-	inf->mps = SFD_tr_sd_mps;
-	sfcre_AnalySfh(buf, len, inf);
-	sfcre_AnalyAudio(buf, len, inf);
-	sfcre_AnalyMpv(buf, len, inf);
-	return 1;
-}
-
-void sfcre_SetDflCreInf(SfdCreInf* inf)
-{
-	memset(inf, 0, sizeof(SfdCreInf));
-	inf->hdrok    = 0;
-	inf->playable = 0;
-	inf->mps      = NULL;
-	inf->mpv      = NULL;
-	inf->adx      = NULL;
-	inf->packsiz  = 0;
-	inf->width    = 0;
-	inf->height   = 0;
-	inf->byterate = 0;
-	inf->picrate  = 0;
-	inf->vbvsiz   = 0;
-	inf->nch      = 0;
-	inf->sfreq    = 0;
-}
-
-void sfcre_AnalyCreInf(u8* buf, s32 len, SfdCreInf* inf)
-{
-	sfcre_SetDflCreInf(inf);
-	if (sfcre_AnalyMps(buf, len, inf) != 0) {
-		return;
-	}
-	if (sfcre_AnalyMpv(buf, len, inf) != 0) {
-		return;
-	}
-	if (sfcre_AnalyAdx(buf, len, inf) != 0) {
-		return;
-	}
-	if (sfcre_AnalyMpa(buf, len, inf) != 0) {
-		return;
-	}
-}
-
-void SFD_AnalyCreInf(u8* buf, s32 len, SfdCreInf* inf)
-{
-	s32 cs;
-
-	SFLIB_LockCs(&cs);
-	sfcre_AnalyCreInf(buf, len, inf);
-	if (inf->mpv != NULL || inf->adx != NULL || inf->packsiz == -1) {
-		inf->hdrok = 1;
-	}
-	if (inf->mpv == SFD_tr_vd_mpv
-	    && ((inf->width + 15) / 16) * ((inf->height + 15) / 16) > SFCRE_MAX_MB) {
-		inf->mpv = NULL;
-	}
-	if (inf->mpv != NULL || inf->adx != NULL) {
-		inf->playable = 1;
-	}
-	SFLIB_UnlockCs(&cs);
 }
