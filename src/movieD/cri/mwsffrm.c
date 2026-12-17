@@ -48,30 +48,8 @@ typedef struct SfdFrmInf {
 	s32 dtl[7];        /* 0x3C (0x3C is the picture structure) */
 } SfdFrmInf;
 
-/* Frame record handed to the application (mwPlyGetCurFrm). */
-typedef struct MwsfdFrmInf {
-	u8* bufadr;    /* 0x00 */
-	s32 buffmt;    /* 0x04 */
-	s32 unk8;      /* 0x08 */
-	s32 unkC;      /* 0x0C */
-	s32 unk10;     /* 0x10 */
-	s32 unk14;     /* 0x14 */
-	s32 ptype;     /* 0x18 */
-	s32 fps;       /* 0x1C */
-	s32 unk20;     /* 0x20 */
-	s32 unk24;     /* 0x24 */
-	s32 unk28;     /* 0x28 */
-	s32 unk2C;     /* 0x2C (compared with the handle's add-info count) */
-	s32 unk30;     /* 0x30 */
-	s32 unk34;     /* 0x34 */
-	s32 unk38;     /* 0x38 */
-	s32 unk3C;     /* 0x3C */
-	u8* usrdat;    /* 0x40 */
-	s32 usrdatlen; /* 0x44 */
-	s32 frmtype;   /* 0x48 */
-} MwsfdFrmInf;
-
-/* Y/C plane layout (SFD and MWSFD forms). */
+/* Y/C plane layout returned by SFD_CalcYccPlane (MwsfdYccPlane is the
+ * application form, see cri/mwsfd.h). */
 typedef struct SfdYccPlane {
 	s32 unk0; /* 0x0 */
 	s32 unk4; /* 0x4 */
@@ -79,15 +57,6 @@ typedef struct SfdYccPlane {
 	s16 unkC; /* 0xC */
 	s16 unkE; /* 0xE */
 } SfdYccPlane;
-
-typedef struct MwsfdYccPlane {
-	s32 unk0;  /* 0x00 */
-	s32 unk4;  /* 0x04 */
-	s32 unk8;  /* 0x08 */
-	s32 unkC;  /* 0x0C */
-	s32 unk10; /* 0x10 */
-	s32 unk14; /* 0x14 */
-} MwsfdYccPlane;
 
 typedef struct MwsfdHdrInf {
 	u8 pad0[0x1C];

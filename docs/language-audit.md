@@ -1630,7 +1630,17 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
-### CRI Sofdec resource and seamless-entry hook units (movieD)
+### CRI Sofdec SFX and tag unit (movieD)
+
+`src/movieD/cri/mwsfsfx.c` owns movieD `.text 0x528D4--0x54694` and `.rodata
+0x1AF8--0x22B0`: the `MWSFSFX_*`, `MWSFTAG_*`, `mwPlyFx*` and SFX-related
+`MWSFD_*` functions that connect the player to the SFX frame converter and
+read the add-info tags. It is C for the same reason as the other CRI Sofdec
+units (CRI C middleware, unmangled names that the PS2 build carries in the
+reverse order). The unit stays `NonMatching` until its two register-allocation
+differences are resolved.
+
+## CRI Sofdec resource and seamless-entry hook units (movieD)
 
 `src/movieD/cri/mwsfrsc.c` owns movieD `.text 0x5160C--0x5163C`
 (`mwPlySwitchToIdle`, the empty `mwPlySaveRsc`/`mwPlyRestoreRsc` and two

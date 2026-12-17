@@ -59,6 +59,10 @@ movieD/cri/mwsfstm.c:
 movieD/cri/mwsfsee.c:
 	.text       start:0x000528C8 end:0x000528D4
 
+movieD/cri/mwsfsfx.c:
+	.text       start:0x000528D4 end:0x00054694
+	.rodata     start:0x00001AF8 end:0x000022B0
+
 movieD/cri/mwsflib.c:
 	.text       start:0x00057E84 end:0x0005865C
 	.rodata     start:0x00002798 end:0x000029A8

@@ -74,9 +74,16 @@ typedef struct MwsfdObj {
 	s32 picusrbufsize;    /* 0x0DC */
 	u8* picusrdat;        /* 0x0E0 */
 	s32 picusrlen;        /* 0x0E4 */
-	u8 padE8[0x14];       /* 0x0E8 */
+	CriStream* ainfsj;    /* 0x0E8 (add-info SJ, MWSFTAG_CreateAinfSj) */
+	u8* ainfbuf;          /* 0x0EC */
+	s32 ainfbufsize;      /* 0x0F0 */
+	u8* addinfbuf;        /* 0x0F4 (mwPlyAttachAddInfBuf) */
+	s32 addinfbufsize;    /* 0x0F8 */
 	s32 ainfcnt;          /* 0x0FC */
-	u8 pad100[0x10];      /* 0x100 */
+	s32 ainfflg;          /* 0x100 (set once the add-info tag was read) */
+	u8* ainf;             /* 0x104 */
+	s32 ainflen;          /* 0x108 */
+	u8 pad10C[0x4];       /* 0x10C */
 	char* fname;          /* 0x110 */
 	s32 fnamelen;         /* 0x114 (capacity of fname) */
 	s32 reqstart;         /* 0x118 */
@@ -101,6 +108,41 @@ typedef struct MwsfdObj {
 } MwsfdObj;
 
 typedef MwsfdObj* MwsfdHn;
+
+/* Frame record handed to the application (mwPlyGetCurFrm). 0x08/0x0C are
+ * the plane width and height and 0x30 the frame number, from their use when
+ * a frame is converted for SFX. */
+typedef struct MwsfdFrmInf {
+	u8* bufadr;    /* 0x00 */
+	s32 buffmt;    /* 0x04 */
+	s32 unk8;      /* 0x08 */
+	s32 unkC;      /* 0x0C */
+	s32 unk10;     /* 0x10 */
+	s32 unk14;     /* 0x14 */
+	s32 ptype;     /* 0x18 */
+	s32 fps;       /* 0x1C */
+	s32 unk20;     /* 0x20 */
+	s32 unk24;     /* 0x24 */
+	s32 unk28;     /* 0x28 */
+	s32 unk2C;     /* 0x2C (compared with the handle's add-info count) */
+	s32 unk30;     /* 0x30 */
+	s32 unk34;     /* 0x34 */
+	s32 unk38;     /* 0x38 */
+	s32 unk3C;     /* 0x3C */
+	u8* usrdat;    /* 0x40 */
+	s32 usrdatlen; /* 0x44 */
+	s32 frmtype;   /* 0x48 */
+} MwsfdFrmInf;
+
+/* Y/C plane layout of a frame buffer (mwPlyCalcYccPlane). */
+typedef struct MwsfdYccPlane {
+	s32 unk0;  /* 0x00 */
+	s32 unk4;  /* 0x04 */
+	s32 unk8;  /* 0x08 */
+	s32 unkC;  /* 0x0C */
+	s32 unk10; /* 0x10 */
+	s32 unk14; /* 0x14 */
+} MwsfdYccPlane;
 
 /* Library work area returned by MWSFLIB_GetLibWorkPtr (fields as used). */
 typedef void (*MwsfdCbFn)(void* obj);
@@ -145,6 +187,7 @@ extern "C" {
 
 MwsfdLibWork* MWSFLIB_GetLibWorkPtr(void);
 s32 MWSFLIB_SetErrCode(s32 code);
+void mwPlyCalcYccPlane(s32 bufadr, s32 width, s32 height, MwsfdYccPlane* ycc);
 s32 MWSFRNA_GetOutPan(MwsfdHn mwply, s32 ch);
 void MWSFRNA_SetOutPan(MwsfdHn mwply, s32 ch, s32 pan);
 s32 MWSFRNA_GetOutVol(MwsfdHn mwply);
