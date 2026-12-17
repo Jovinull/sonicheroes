@@ -1695,6 +1695,16 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec concatenated playback unit (movieD)
+
+`src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the
+concatenated-playback switch (`SFD_SetConcatPlay`), the end-code skip tests,
+the ring of total times at file boundaries (`SFCON_UpdateConcatTime`,
+`SFD_GetTimePerFile`) and the ring of total audio samples. The PS2 build
+carries the same eight unmangled function names in this order and relocations
+that name the same callees. It is C for the same reason as the other CRI
+Sofdec units. All eight functions match.
+
 ## CRI Sofdec creation analysis unit (movieD)
 
 `src/movieD/cri/sfcre.c` owns movieD `.text 0x345BC--0x35B60`, its lookup

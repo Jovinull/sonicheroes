@@ -252,6 +252,7 @@ modules:
     - sflib_FinishSub
     - sflib_InitCs
     - sflib_FinishCs
+    - SFD_GetTimePerFile
     - SFSET_GetTrHn
     - SFD_GetTmrInf
 - object: files/stage01D.rel
