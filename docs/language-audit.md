@@ -1870,6 +1870,34 @@ assignment (retail gives the handle `r31`, ahead of the locals); declaration
 order, handle copies, loop forms, optimization levels and compiler versions
 1.1 to 2.7 did not reproduce it.
 
+## CRI MPV library management unit (movieD)
+
+`src/movieD/cri/mpvlib.c` owns movieD `.text 0x1A94C--0x1BE48`, the version
+string, the default conditions and the `mpvlib_siz_*` sizes in `.rodata
+0xC58--0xD00` and `.bss 0x4F40--0x53B8`. It initializes the MPV library over
+the caller's work area (a pool of 0x2000-byte handles followed by the decoder
+work area that may be locked in the data cache), builds the 0-255 clip table,
+creates and destroys handles and holds the decoding conditions. The PS2 build
+carries the same unmangled function names in the reverse of the GameCube
+order (its `MPV_MoveChunk` has no GameCube code) and the `mpvlib_use_lc`,
+`mpv_clip_0_255_tbl`, `mpv_clip_0_255_base`, `mpvlib_cond_dfl`,
+`mpvlib_iix`, `mpvlib_oix` and `mpvlib_siz_*` object names (CORROBORATED;
+the places of the unreferenced `mpvlib_iix` and `mpvlib_oix` words are a
+HYPOTHESIS). The
+error codes, sizes and offsets are VERIFIED from the retail code; the other
+object names and `fn_17_1ACE8` (GameCube only) are inferred or keep address
+names. The two motion compensation functions at `0x1BE48` and `0x1BF78` are
+reached through the decoder function tables and belong to the next unit. It is
+C for the same reason as the CRI Sofdec units. The cache operations use inline
+assembly: `dcbi` and `dcbz_l` have no intrinsic in the configured compiler,
+and HID2 is read through `r0` into a stack variable as the retail code does.
+22 of 26 functions match. `mpvlib_InitClip0255` and the copy inlined into
+`mpvlib_InitClip` keep the `li r0, 0; cmpwi r0, N` guards in front of their
+constant loops, which `-opt nopropagation` reproduces, but that option breaks
+the folded size checks of `mpvlib_ChkFatal`; `mpvlib_InitWork` and
+`MPV_Destroy` differ only in register assignment and scheduling. The unit
+stays `NonMatching`.
+
 ## CRI Sofdec MPEG video transfer unit (movieD)
 
 `src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the

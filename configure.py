@@ -15062,6 +15062,11 @@ config.libs = [
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
             ),
             Object(
+                NonMatching,
+                "movieD/cri/mpvlib.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
+            ),
+            Object(
                 Matching,
                 "movieD/cri/mpvdel.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],

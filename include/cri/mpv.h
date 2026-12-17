@@ -65,16 +65,44 @@ typedef struct MpvFrm {
 	s32 unk2C;       /* 0x2C (change of err.unk10 while decoding) */
 } MpvFrm;
 
+/* Number of MPV_SetCond conditions held by a handle. */
+#define MPV_COND_NUM 16
+
+/* Decoder state at handle offset 0x78 (partial). */
+typedef struct MpvDec {
+	u8 unk0[0x18];
+	s32 dctcnt0; /* 0x18 (first MPV_GetDctCnt output) */
+	s32 dctcnt1; /* 0x1C (second MPV_GetDctCnt output) */
+	u8 unk20[0x2C - 0x20];
+	void* unk2C; /* 0x2C */
+	void* unk30; /* 0x30 */
+	u8 unk34[0x48 - 0x34];
+	void* unk48; /* 0x48 */
+} MpvDec;
+
 /*
- * MPV decoder handle. Only the members the reconstructed units use are
- * described; offsets are VERIFIED from the retail accesses and the size is
- * UNKNOWN.
+ * MPV decoder handle, one 0x2000 byte slot of the handle pool. Only the
+ * members the reconstructed units use are described; offsets are VERIFIED
+ * from the retail accesses.
  */
 typedef struct MpvObj {
-	u8 unk0[0x1D0];
-	MpvPicAtr atr; /* 0x1D0 (attributes of the last picture) */
-	MpvErrInf err; /* 0x220 */
-	MpvFrm frm;    /* 0x234 (parameters of the current picture) */
+	u8 unk0[0x10];
+	void* tbl[12]; /* 0x10 (decoder tables and work areas) */
+	u8* clip;      /* 0x40 (clip table of the handle) */
+	u8 unk44[0x78 - 0x44];
+	MpvDec dec; /* 0x78 */
+	u8 unkC4[0x110 - 0xC4];
+	u8* unk110; /* 0x110 */
+	u8* unk114; /* 0x114 */
+	u8* unk118; /* 0x118 */
+	u8* unk11C; /* 0x11C */
+	u8 unk120[0x188 - 0x120];
+	s32 stat;               /* 0x188 (MPVLIB_STAT_*) */
+	s32 unk18C;             /* 0x18C */
+	s32 cond[MPV_COND_NUM]; /* 0x190 (MPV_SetCond values) */
+	MpvPicAtr atr;          /* 0x1D0 (attributes of the last picture) */
+	MpvErrInf err;          /* 0x220 */
+	MpvFrm frm;             /* 0x234 (parameters of the current picture) */
 	u8 unk264[0x278 - 0x264];
 	s32 bitrate;  /* 0x278 (bit_rate, 400 bit/s units) */
 	s32 vbvsiz;   /* 0x27C (vbv_buffer_size, 16 kbit units) */
@@ -82,8 +110,35 @@ typedef struct MpvObj {
 	s32 unk284;   /* 0x284 (first MPV_GetLinkFlg output) */
 	s32 unk288;   /* 0x288 (second MPV_GetLinkFlg output) */
 	s32 vbvdelay; /* 0x28C (vbv_delay, 90 kHz ticks) */
-	u8 unk290[0x12D4 - 0x290];
-	s32 unk12D4; /* 0x12D4 (2 selects the alternative decoder) */
+	u8 unk290[0x2B8 - 0x290];
+	s32 unk2B8; /* 0x2B8 */
+	u8 unk2BC[0x324 - 0x2BC];
+	u8* buf[6]; /* 0x324 */
+	u8 unk33C[0x340 - 0x33C];
+	u8 buf340[0x80];
+	u8 buf3C0[0x80];
+	u8 buf440[0x80];
+	u8 buf4C0[0x80];
+	u8 buf540[0x80];
+	u8 buf5C0[0x80];
+	u8 buf640[0xCC0 - 0x640];
+	u8 bufCC0[0x12C0 - 0xCC0];
+	s32 unk12C0; /* 0x12C0 */
+	s32 unk12C4; /* 0x12C4 */
+	u8 unk12C8[0x12D4 - 0x12C8];
+	s32 unk12D4;   /* 0x12D4 (2 selects the alternative decoder) */
+	s32 unk12D8;   /* 0x12D8 */
+	s32 unk12DC;   /* 0x12DC */
+	s32 unk12E0;   /* 0x12E0 */
+	s32 unk12E4;   /* 0x12E4 */
+	void* unk12E8; /* 0x12E8 */
+	void* unk12EC; /* 0x12EC */
+	s32 unk12F0;   /* 0x12F0 */
+	s32 unk12F4;   /* 0x12F4 */
+	void* unk12F8; /* 0x12F8 */
+	void* unk12FC; /* 0x12FC */
+	s32 unk1300;   /* 0x1300 */
+	u8 unk1304[0x2000 - 0x1304];
 } MpvObj;
 
 typedef MpvObj* MPV;
@@ -110,6 +165,16 @@ s32 MPV_GetBitRate(MPV mpv, s32* bitrate);
 s32 MPV_GetVbvBufSiz(MPV mpv, s32* vbvsiz, s32* vbvdelay, s32* vbvocc);
 s32 MPV_GetLinkFlg(MPV mpv, s32* flg0, s32* flg1);
 
+s32 MPV_Init(s32 nhn, void* work);
+const char* MPV_GetVersionStr(void);
+void MPV_Finish(void);
+MPV MPV_Create(void);
+s32 MPV_Destroy(MPV mpv);
+void MPV_GetDctCnt(MPV mpv, s32* cnt0, s32* cnt1);
+void MPV_MbCbFn(void);
+s32 MPV_SetCond(MPV mpv, s32 id, s32 val);
+u32 MPVLIB_ConvIix(u32 adr);
+u32 MPVLIB_ConvOix(u32 adr);
 s32 MPVLIB_CheckHn(MPV mpv);
 
 #ifdef __cplusplus
