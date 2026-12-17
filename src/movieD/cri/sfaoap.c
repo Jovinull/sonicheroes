@@ -5,9 +5,12 @@
  * passes the decoded audio buffer to an application interface instead of an
  * ADX output. SFAOAP only forwards the playback controls and keeps the
  * prepared and terminated flags of the module in step with its input buffer.
- * The SFAOAP_* and sfaoap_* function names are CORROBORATED by the PS2 build
- * symbols and relocations. The layouts are partial views; field names are
- * inferred from use.
+ * The handle output pan and volume entry points (SFD_SetOutPan and the
+ * others) are first in this unit: the retail object places them directly
+ * above SFAOAP_SetSpeed, and functions are emitted in reverse source order.
+ * The SFD_*, SFAOAP_* and sfaoap_* function names are CORROBORATED by the PS2
+ * build symbols and relocations. The layouts are partial views; field names
+ * are inferred from use.
  */
 #include "types.h"
 
@@ -24,6 +27,12 @@
 /* Condition: audio output through the application (see sfset.c). */
 #define SFAOAP_COND_AOAP 6
 
+/* SFLIB_SetErr codes (invalid handle). */
+#define SFAOAP_ERR_SETOUTPAN 0xFF0001A1
+#define SFAOAP_ERR_GETOUTPAN 0xFF0001A2
+#define SFAOAP_ERR_SETOUTVOL 0xFF0001A3
+#define SFAOAP_ERR_GETOUTVOL 0xFF0001A4
+
 /* SFLIB_SetErr code: the buffer interface is not supported. */
 #define SFAOAP_ERR_NOTSUP 0xFF000A01
 
@@ -31,8 +40,12 @@ typedef struct SfdObj SfdObj;
 
 /* Application audio output interface (partial). */
 typedef struct SfaoapIf {
-	u8 unk0[0x14];
-	void (*setspeed)(SfdObj* sfd, s32 speed); /* 0x14 */
+	u8 unk0[0x4];
+	void (*setoutpan)(SfdObj* sfd, s32 ch, s32 pan); /* 0x04 */
+	s32 (*getoutpan)(SfdObj* sfd, s32 ch);           /* 0x08 */
+	void (*setoutvol)(SfdObj* sfd, s32 vol);         /* 0x0C */
+	s32 (*getoutvol)(SfdObj* sfd);                   /* 0x10 */
+	void (*setspeed)(SfdObj* sfd, s32 speed);        /* 0x14 */
 } SfaoapIf;
 
 /* Transfer module state (partial, see sfply.c), 0x44 bytes. */
@@ -53,6 +66,7 @@ struct SfdObj {
 };
 
 s32 SFBUF_GetPrepFlg(SfdObj* sfd, s32 bufno);
+s32 SFLIB_CheckHn(SfdObj* sfd);
 s32 SFBUF_GetTermFlg(SfdObj* sfd, s32 bufno);
 s32 SFLIB_SetErr(SfdObj* sfd, s32 code);
 s32 SFSET_GetCond(SfdObj* sfd, s32 cond);
@@ -62,6 +76,10 @@ s32 SFTRN_GetTermFlg(SfdObj* sfd, s32 trno);
 void SFTRN_SetPrepFlg(SfdObj* sfd, s32 trno, s32 flg);
 void SFTRN_SetTermFlg(SfdObj* sfd, s32 trno, s32 flg);
 
+void SFD_SetOutPan(SfdObj* sfd, s32 ch, s32 pan);
+s32 SFD_GetOutPan(SfdObj* sfd, s32 ch);
+void SFD_SetOutVol(SfdObj* sfd, s32 vol);
+s32 SFD_GetOutVol(SfdObj* sfd);
 void SFAOAP_SetSpeed(SfdObj* sfd, s32 speed);
 s32 SFAOAP_Init(void);
 s32 SFAOAP_Finish(void);
@@ -81,6 +99,52 @@ void SFAOAP_AddWrite(SfdObj* sfd);
 void SFAOAP_GetRead(SfdObj* sfd);
 void SFAOAP_AddRead(SfdObj* sfd);
 s32 SFAOAP_Seek(SfdObj* sfd);
+
+void SFD_SetOutPan(SfdObj* sfd, s32 ch, s32 pan)
+{
+	if (SFLIB_CheckHn(sfd) != 0) {
+		SFLIB_SetErr(NULL, SFAOAP_ERR_SETOUTPAN);
+		return;
+	}
+	if (SFSET_GetCond(sfd, SFAOAP_COND_AOAP) != 0) {
+		sfd->trn[SFAOAP_TRNO_AOAP].aoif->setoutpan(sfd, ch, pan);
+	}
+}
+
+s32 SFD_GetOutPan(SfdObj* sfd, s32 ch)
+{
+	if (SFLIB_CheckHn(sfd) != 0) {
+		SFLIB_SetErr(NULL, SFAOAP_ERR_GETOUTPAN);
+		return 0;
+	}
+	if (SFSET_GetCond(sfd, SFAOAP_COND_AOAP) == 0) {
+		return 0;
+	}
+	return sfd->trn[SFAOAP_TRNO_AOAP].aoif->getoutpan(sfd, ch);
+}
+
+void SFD_SetOutVol(SfdObj* sfd, s32 vol)
+{
+	if (SFLIB_CheckHn(sfd) != 0) {
+		SFLIB_SetErr(NULL, SFAOAP_ERR_SETOUTVOL);
+		return;
+	}
+	if (SFSET_GetCond(sfd, SFAOAP_COND_AOAP) != 0) {
+		sfd->trn[SFAOAP_TRNO_AOAP].aoif->setoutvol(sfd, vol);
+	}
+}
+
+s32 SFD_GetOutVol(SfdObj* sfd)
+{
+	if (SFLIB_CheckHn(sfd) != 0) {
+		SFLIB_SetErr(NULL, SFAOAP_ERR_GETOUTVOL);
+		return 0;
+	}
+	if (SFSET_GetCond(sfd, SFAOAP_COND_AOAP) == 0) {
+		return 0;
+	}
+	return sfd->trn[SFAOAP_TRNO_AOAP].aoif->getoutvol(sfd);
+}
 
 void SFAOAP_SetSpeed(SfdObj* sfd, s32 speed)
 {

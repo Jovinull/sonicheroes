@@ -1697,13 +1697,14 @@ build carries in the reverse order). The unit is `Matching`.
 
 ## CRI Sofdec application audio output unit (movieD)
 
-`src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x3177C`: the audio
-output module that hands decoded audio to an application interface
+`src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x31994`: the handle
+output pan and volume entry points (`SFD_SetOutPan` and the others) and the
+audio output module that hands decoded audio to an application interface
 (`SFAOAP_*`). It forwards the playback controls to the audio transfer module
 and keeps the prepared and terminated flags of its input buffer. The PS2
-build carries the same 19 unmangled function names in this order and
+build carries the same 23 unmangled function names in this order and
 relocations that name the same callees. It is C for the same reason as the
-other CRI Sofdec units. All 19 functions match.
+other CRI Sofdec units. All 23 functions match.
 
 ## CRI Sofdec buffer unit (movieD)
 
