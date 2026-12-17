@@ -1644,6 +1644,19 @@ the PS2 order defines later (`MWSFSVR_GetHnMwplySvrFlg`,
 differ only in pooled-string offsets, and those offsets and `mwsfd_ExecSvrHndl`
 come from one inline decision that retail does not make (see the unit comment).
 
+### CRI Sofdec sound-stream unit (movieD)
+
+`movieD/cri/mwsst.c` (`.text` 0x5C0B0-0x5CC3C, `.rodata` 0x3338-0x33B8 and the
+8-byte `mwsstmng` manager at `.data` 0x24528) wraps the SST decoder interface
+table (`MWSST_*`) and the SST work-size helpers. It is a reviewed C boundary
+like the other Sofdec units and uses `-inline deferred`: its 27 GameCube
+functions are the exact reverse of the PS2 order (the GameCube build lacks the
+PS2 `mwPlySetDolbyDigitalCh`), and every wrapper inlines `MWSST_IsEnable` and
+`MWSST_GetIfTbl`, which the PS2 order defines last. The unit is `Matching`:
+all 27 functions, the string pool and `mwsstmng` link back to the retail
+`movieD.rel`. The 21 functions that nothing references after inlining are
+listed under `force_active` so that the linker keeps them.
+
 ### Complete matrix.cpp reconstruction (2026-10-06)
 
 A local PS2 `SLES_519.50` DWARF query with `stdump` identifies `matrix.cpp`

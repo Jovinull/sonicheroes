@@ -58,8 +58,6 @@ extern s32 MWSTM_GetStat(void* stm);
 extern s32 MWSTM_ReqStart(void* stm);
 extern void MWSTM_SetFileRange(void* stm, const char* fname, s32 dir, s32 ofst, s32 nsct);
 extern s32 MWSTM_IsFsStatErr(void* stm);
-extern s32 MWSST_GetStat(s32* sst);
-extern void MWSST_Pause(s32* sst, s32 sw);
 
 extern void mwPlySaveRsc(void);
 extern void mwPlyRestoreRsc(void);
@@ -141,7 +139,7 @@ void mwlSfdExecDecSvrPrep(MwsfdHn mwply)
 
 void mwsfsvr_StartPlayback(MwsfdHn mwply)
 {
-	if (mwply->sst == 1) {
+	if (mwply->sst.used == 1) {
 		mwsfsvr_SyncStartSst(mwply);
 	} else {
 		mwsfsvr_StartSfd(mwply);
@@ -150,7 +148,7 @@ void mwsfsvr_StartPlayback(MwsfdHn mwply)
 
 void mwsfsvr_SyncStartSst(MwsfdHn mwply)
 {
-	s32* sst;
+	MwsfdSst* sst;
 	s32 sfdstat;
 	s32 sststat;
 

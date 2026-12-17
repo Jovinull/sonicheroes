@@ -9,6 +9,19 @@
  * them. The handles live in an array of eight 0x228-byte records inside the
  * library work area (see MwsfdLibWork), which fixes the record size.
  */
+/*
+ * Sound-stream (SST) sub-object embedded in the handle at 0x1EC. The core
+ * handle comes from the registered SST interface table (see MwsstIf).
+ */
+typedef struct MwsfdSst {
+	s32 used;      /* 0x00 */
+	void* wkbuf;   /* 0x04 */
+	s32 wksize;    /* 0x08 */
+	CriStream* sj; /* 0x0C (ring-buffer SJ built inside the work buffer) */
+	s32 ch;        /* 0x10 */
+	void* core;    /* 0x14 */
+} MwsfdSst;
+
 typedef struct MwsfdObj {
 	s32 unk0;         /* 0x000 */
 	s32 used;         /* 0x004 */
@@ -43,8 +56,8 @@ typedef struct MwsfdObj {
 	s32 unk130;       /* 0x130 */
 	s32 sjbufsize;    /* 0x134 */
 	u8 pad138[0xB4];  /* 0x138 */
-	s32 sst;          /* 0x1EC (first word of the embedded MWSST object) */
-	u8 pad1F0[0x38];  /* 0x1F0 */
+	MwsfdSst sst;     /* 0x1EC */
+	u8 pad204[0x24];  /* 0x204 */
 } MwsfdObj;
 
 typedef MwsfdObj* MwsfdHn;
@@ -84,6 +97,9 @@ void MWSFSVM_UnlockThrd(s32 lock);
 void MWSFSVM_GotoIdleBorder(void);
 
 s32 MWSFD_IsEnableHndl(MwsfdHn mwply);
+
+s32 MWSST_GetStat(MwsfdSst* sst);
+void MWSST_Pause(MwsfdSst* sst, s32 sw);
 
 #ifdef __cplusplus
 }

@@ -15036,6 +15036,11 @@ config.libs = [
                 "movieD/cri/mwsfsvr.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
             ),
+            Object(
+                Matching,
+                "movieD/cri/mwsst.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
+            ),
         ],
     ),
     {

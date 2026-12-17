@@ -149,6 +149,27 @@ modules:
     - fn_17_E964
     - fn_17_E988
     - fn_17_EA40
+    - MWSST_IsEnable
+    - MWSST_SetIfTbl
+    - MWSST_GetIfTbl
+    - MWSST_GetMngPtr
+    - MWSST_Create
+    - MWSST_GetOutVol
+    - MWSST_SetOutVol
+    - MWSST_GetTime
+    - MWSST_DestroyCoreHn
+    - MWSST_CreateCoreHn
+    - MWSST_CalcWorkSize
+    - MWSST_Finish
+    - MWSST_Init
+    - mwPlyGetSstCoreHn
+    - mwPlyGetSstInputSj
+    - MWSFD_SetSstCh
+    - MWSST_CalcAixWorkSize
+    - MWSST_CalcAdxWorkSize
+    - mwPlyGetAixWorkSize
+    - mwPlyGetAdxWorkSize
+    - mwPlyGetDolbyDigitalWorkSize
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt
