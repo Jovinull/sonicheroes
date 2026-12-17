@@ -15068,7 +15068,7 @@ config.libs = [
             ),
             Object(
                 Matching,
-                "movieD/cri/mpvbpic.c",
+                "movieD/cri/mpvemp.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
             ),
             Object(

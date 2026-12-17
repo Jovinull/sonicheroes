@@ -1821,34 +1821,35 @@ shifts, which suggests per-width bit-reader macros (HYPOTHESIS).
 
 ## CRI MPV start code and error units (movieD)
 
-`src/movieD/cri/mpvdel.c` owns movieD `.text 0x17230--0x175CC`: the MPEG
-video start code classifier and the forward, backward and copying start code
+`src/movieD/cri/mpvdel.c` owns movieD `.text 0x17230--0x175CC`: the MPEG video
+start code classifier and the forward, backward and copying start code
 searches (`MPV_CheckDelim`, `MPV_BsearchDelim`, `MPV_SearchDelim`,
 `MPV_CopyStm`). `src/movieD/cri/mpverr.c` owns `.text 0x178B8--0x17AE8` and
-the library error information in `.bss 0x4F28--0x4F40` (`MPVERR_*`,
-`MPV_SetErrFunc`, `MPV_GetErrInf`, `mpverr_SetCodeSub`). The PS2 build
-carries the same unmangled names in the reverse of the GameCube order
+the library error information `mpverrinf` in `.bss 0x4F28--0x4F40`
+(`MPVERR_*`, `MPV_SetErrFunc`, `MPV_GetErrInf`, `mpverr_SetCodeSub`). The PS2
+build carries the same unmangled names in the reverse of the GameCube order
 (CORROBORATED); the error codes (`0xFF0302xx`) and the handle offsets are
-VERIFIED from the retail code, while the unit and data names are inferred.
-They are C for the same reason as the CRI Sofdec units. Both match in full;
-`MPV_CopyStm`, `MPV_GetErrInf` and `mpverr_SetCodeSub` have no caller in the
-module and are added to the movieD `force_active` list. `MPV_CheckDelim`
-keeps one return through a result variable; with a return per branch the
-configured compiler turns the last test into a branch-free select and
-inlines the function into the searches.
+VERIFIED from the retail code; `mpverrinf` is the PS2 object name and the unit
+names are inferred. They are C for the same reason as the CRI Sofdec units.
+Both match in full; `MPV_CopyStm`, `MPV_GetErrInf` and `mpverr_SetCodeSub`
+have no caller in the module and are added to the movieD `force_active` list.
+`MPV_CheckDelim` keeps one return through a result variable; with a return per
+branch the configured compiler turns the last test into a branch-free select
+and inlines the function into the searches.
 
 ## CRI MPV empty B picture unit (movieD)
 
-`src/movieD/cri/mpvbpic.c` owns movieD `.text 0x175CC--0x178B8` and the
+`src/movieD/cri/mpvemp.c` owns movieD `.text 0x175CC--0x178B8` and the
 macroblock address increment code table in `.data 0x236E0--0x23728`. The PS2
 build places `MPV_IsEmptyBpic` alone between the `mpvdel` and `mpverr`
 functions, and on the GameCube it follows the reversed `mpvdel` functions
-instead of preceding them, so it is a unit of its own (CORROBORATED); the
-unit and table names are inferred. The table values are the MPEG-1/2
-`macroblock_address_increment` codes (VERIFIED against the retail data). It
-is C for the same reason as the CRI Sofdec units and matches in full. Its
-bit reader is the one of `mpsdec.c`; the variable-length read keeps a signed
-length and advances the position before the shift, as the retail code does.
+instead of preceding them, so it is a unit of its own (CORROBORATED). The PS2
+build names the table `mpvemp_mbai`, which gives the file name. The table
+values are the MPEG-1/2 `macroblock_address_increment` codes (VERIFIED against
+the retail data). It is C for the same reason as the CRI Sofdec units and
+matches in full. Its bit reader is the one of `mpsdec.c`; the variable-length
+read keeps a signed length and advances the position before the shift, as the
+retail code does.
 
 ## CRI MPV picture decoding and information units (movieD)
 

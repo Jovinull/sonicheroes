@@ -63,7 +63,7 @@ movieD/cri/mpslib.c:
 movieD/cri/mpvdel.c:
 	.text       start:0x00017230 end:0x000175CC
 
-movieD/cri/mpvbpic.c:
+movieD/cri/mpvemp.c:
 	.text       start:0x000175CC end:0x000178B8
 	.data       start:0x000236E0 end:0x00023728
 
@@ -76,6 +76,11 @@ movieD/cri/mpvfrm.c:
 
 movieD/cri/mpvinf.c:
 	.text       start:0x00017F70 end:0x00018188
+
+movieD/cri/mpvlib.c:
+	.text       start:0x0001A94C end:0x0001BF78
+	.rodata     start:0x00000C58 end:0x00000D00
+	.bss        start:0x00004F40 end:0x000053B8
 
 movieD/cri/sfadxt.c:
 	.text       start:0x0002F120 end:0x00031248

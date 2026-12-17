@@ -5,7 +5,7 @@
  * reports it to the registered callback. The MPVERR_*, MPV_* and mpverr_*
  * names and their order are CORROBORATED by the PS2 build symbols (the
  * GameCube code emits them in reverse order); the error codes are VERIFIED
- * from the retail code and the work area name is inferred.
+ * from the retail code and mpverrinf is the PS2 object name.
  */
 #include "types.h"
 #include "cri/mpv.h"
@@ -13,13 +13,13 @@
 #define MPVERR_ERR_SETERRFN  0xFF030203
 #define MPVERR_ERR_GETERRINF 0xFF030204
 
-static MpvErrInf mpverr_errinf;
+MpvErrInf mpverrinf;
 
 void mpverr_SetCodeSub(MpvErrInf* err, s32 code);
 
 void MPVERR_Init(void)
 {
-	MPVERR_InitErrInf(&mpverr_errinf);
+	MPVERR_InitErrInf(&mpverrinf);
 }
 
 void MPVERR_InitErrInf(MpvErrInf* err)
@@ -53,7 +53,7 @@ s32 MPV_GetErrInf(MPV mpv, MpvErrInf* err)
 s32 MPVERR_SetCode(MPV mpv, s32 code)
 {
 	if (mpv == NULL) {
-		mpverr_SetCodeSub(&mpverr_errinf, code);
+		mpverr_SetCodeSub(&mpverrinf, code);
 	} else {
 		mpverr_SetCodeSub(&mpv->err, code);
 	}
