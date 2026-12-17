@@ -75,21 +75,21 @@ const char mwsfd_ver_str[] = "\nMWSFD/GC Ver.2.73 Build:May  9 2003 15:17:37\n"
                              "\0Append: MW2407 GC05Sep2002Patch3\n";
 
 /* SFD transfer entries (SFD-owned tables). */
-extern const u8 lbl_17_rodata_1040[];
-extern const u8 lbl_17_rodata_1078[];
-extern const u8 lbl_17_rodata_10C0[];
+extern const u8 SFD_tr_in_mem[];
+extern const u8 SFD_tr_sd_mps[];
+extern const u8 SFD_tr_vd_mpv[];
 extern const u8 SFD_tr_vo_manu[];
-extern const u8 lbl_17_rodata_DF0[];
-extern const u8 lbl_17_rodata_E58[];
+extern const u8 SFD_tr_ad_adxt[];
+extern const u8 SFD_tr_ao_auto_p[];
 extern const u8 SFD_tr_uo[];
 
 const void* const mwsfd_trentry[15] = {
-	lbl_17_rodata_1040,
-	lbl_17_rodata_1078,
-	lbl_17_rodata_10C0,
+	SFD_tr_in_mem,
+	SFD_tr_sd_mps,
+	SFD_tr_vd_mpv,
 	SFD_tr_vo_manu,
-	lbl_17_rodata_DF0,
-	lbl_17_rodata_E58,
+	SFD_tr_ad_adxt,
+	SFD_tr_ao_auto_p,
 	SFD_tr_uo,
 };
 const MwsfdInitSfdPara mwsfd_initsfdpara = { mwsfd_trentry, 59940 };

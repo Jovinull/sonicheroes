@@ -1695,6 +1695,19 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec creation analysis unit (movieD)
+
+`src/movieD/cri/sfcre.c` owns movieD `.text 0x345BC--0x35B60`, its lookup
+tables in `.rodata 0xE90--0xFE8` (picture rates, MPEG audio channels, rates,
+bit rates and frame sizes) and `.bss 0x6A78--0x7B18` (the last MPEG audio
+header, a header record and a stream copy). It inspects the start of a stream
+before a handle is created and reports its kind and parameters
+(`SFD_AnalyCreInf`). The PS2 build carries the same 19 unmangled function
+names in this order, the `sfcre_*` table and `sfcre_aauhdr` object names, and
+relocations that name the `SFD_tr_*` transfer tables it stores. It is C for
+the same reason as the other CRI Sofdec units. 15 of 19 functions match; the
+others differ in register assignment, so the unit stays `NonMatching`.
+
 ## CRI Sofdec file header unit (movieD)
 
 `src/movieD/cri/sfhds.c` owns movieD `.text 0x35B60--0x36D60` and the static

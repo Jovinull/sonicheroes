@@ -47,7 +47,7 @@ extern void SFD_SetCond(void* sfd, s32 id, s32 value);           /* SFD_SetCond 
 extern void SFD_SetMpvCond(void* sfd, s32 id, s32 value);
 extern s32 SFD_Stop(void* sfd);
 extern s32 SFD_SetErrFn(void* sfd, void (*fn)(MwsfdHn mwply, s32 code), void* obj);
-extern void fn_17_35A6C(u8* buf, s32 len, void* sfh); /* header analysis */
+extern void SFD_AnalyCreInf(u8* buf, s32 len, void* sfh); /* header analysis */
 
 /* Other Sofdec units. */
 extern void MWSFLIB_SfdErrFunc(MwsfdHn mwply, s32 code);
@@ -141,7 +141,7 @@ typedef struct MwsfcreSupply {
 	s32 unk14;     /* 0x14 */
 } MwsfcreSupply;
 
-/* Header information filled by fn_17_35A6C (layout as read here). */
+/* Header information filled by SFD_AnalyCreInf (layout as read here). */
 typedef struct MwsfcreSfhInf {
 	s8 unk0;        /* 0x00 */
 	s8 unk1;        /* 0x01 */
@@ -1019,7 +1019,7 @@ void mwPlyGetHdrInf(u8* buf, s32 len, MwsfdHdrInf* hdrinf)
 		return;
 	}
 	memset(&hi, 0, sizeof(hi));
-	fn_17_35A6C(buf, len, &sfh);
+	SFD_AnalyCreInf(buf, len, &sfh);
 	if (sfh.unk0 == 0 || sfh.unk1 == 0) {
 		*hdrinf          = hi;
 		hdrinf->playable = 0;
