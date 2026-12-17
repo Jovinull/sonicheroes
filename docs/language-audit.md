@@ -1766,6 +1766,20 @@ copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
 the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
 `sfmps_DecodeOneUnit` differs only in register assignment.
 
+## CRI Sofdec MPEG video frame pool unit (movieD)
+
+`src/movieD/cri/sfmpvf.c` owns movieD `.text 0x41164--0x415E0`: the frame
+pool of the MPEG video transfer module, which allocates decoded picture
+frames, moves them through the standby, reference and drawing states, and
+picks the next frame to present in time order (`SFMPVF_HoldFrm`,
+`SFMPVF_IsNextFrmReady`). The PS2 build carries the same unmangled function
+names in this order; its `SFMPVF_SearchFrmObj` and `SFMPVF_SearchVfrmData`
+have no GameCube code. The retail callers in the video transfer and playback
+units call the frame count, readiness and termination functions at these
+addresses. It is C for the same reason as the other CRI Sofdec units. All 13
+functions match; `sfmpvf_IsChkFirst` is inlined into every caller and is kept
+by the movieD `force_active` list.
+
 ## CRI Sofdec concatenated playback unit (movieD)
 
 `src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the
