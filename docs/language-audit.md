@@ -1766,6 +1766,30 @@ copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
 the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
 `sfmps_DecodeOneUnit` differs only in register assignment.
 
+## CRI SFX Z-buffer and SUD accessor units (movieD)
+
+`src/movieD/cri/sfxzmv.c` owns movieD `.text 0xEAC0--0x10AF4`, `.rodata
+0x8A0--0x958` and the library work area in `.bss 0x630--0x860`: the SFXZ
+module that reads the ZMHDR/ZMVFRM groups of the SFX information tag and
+builds the 16- and 32-bit depth conversion tables of a Z movie.
+`src/movieD/cri/sfxsud.c` owns `.text 0x10AF4--0x10BAC`: the SFX accessors of
+the picture user data (SUD). The PS2 build carries the same 27 `SFXZ_*` and
+`sfxzmv_*` names and the `SFXSUD_*`/`SFX_*` accessors in the reverse of the
+GameCube order (CORROBORATED); the PS2 `SFX_GetTypeInterlace` accessor has no
+GameCube counterpart. They are C for the same reason as the other CRI SFX
+units (`sfxahn.c`, `sfxcnv.c`, `sfxset.c`). `sfxsud.c` matches in full.
+`sfxzmv.c` matches 16 of 27 functions; the table builders keep the entry test
+of each fully unrolled constant-bound loop (`li r0,0; cmpwi r0,9`), the same
+unfolded constant compare as `sfmps_ChkFatal`, which no tested compiler
+version, optimization level or loop form reproduces, and `.rodata` lacks two
+trailing doubles (0.5 and 3.0) that no reconstructed function uses. The
+retail `sfxzmv_MakeOrgZ32TblByCCIR` carries its own copy of the depth-range
+table code rather than calling `sfxzmv_MakeOrgZ32TblByDirect`, which keeps it
+out of line in `sfxzmv_MakeOrgZ32Tbl` (VERIFIED by the retail call graph).
+`SFXZ_GetZfrmRange` stores both fallback values of a missing ZMFDATA group to
+the minimum, and `SFXZ_MakeCnvZ16Tbl`/`SFXZ_MakeCnvZ32Tbl` clear only
+`sizeof` the table pointer; both are retail behavior.
+
 ## CRI MPEG system stream parser and memory copy units (movieD)
 
 Five units own the CRI MPS parser that `sfmps.c` drives and the `MEM_*` copy

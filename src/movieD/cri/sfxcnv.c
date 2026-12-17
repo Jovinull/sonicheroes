@@ -172,8 +172,8 @@ extern void fn_17_E338(void*, void*, const char*);
 extern long fn_17_E2F4(void*, const char*);
 extern long SFXZ_IsSetZclip(void*);
 extern long fn_17_E2FC(SfxHandle*);
-extern void fn_17_F058(void*, long, void*);
-extern void fn_17_F7F8(void*, long, void*);
+extern void SFXZ_MakeCnvZ32Tbl(void*, long, void*);
+extern void SFXZ_MakeCnvZ16Tbl(void*, long, void*);
 extern void fn_17_5F274(void*);
 extern void fn_17_5F04C(void*);
 extern void fn_17_E8D8(void*, long, void*);
@@ -450,7 +450,7 @@ void fn_17_9318(SfxHandle* handle, SfxFrame* frame)
 	if (SFXZ_IsSetZclip(handle->decoder) != 1) {
 		fn_17_E338(handle, frame, lbl_17_rodata_4B4);
 	} else {
-		fn_17_F058(handle->decoder, frame->format, handle->output);
+		SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 	}
 }
 
@@ -459,7 +459,7 @@ void fn_17_9384(SfxHandle* handle, SfxFrame* frame)
 	if (SFXZ_IsSetZclip(handle->decoder) != 1) {
 		fn_17_E338(handle, frame, lbl_17_rodata_4E0);
 	} else {
-		fn_17_F7F8(handle->decoder, frame->format, handle->output);
+		SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 	}
 }
 
@@ -550,12 +550,12 @@ void sfxcnv_MakeTable(SfxHandle* handle)
 
 void fn_17_9A10(SfxHandle* handle, SfxFrame* frame)
 {
-	fn_17_F058(handle->decoder, frame->format, handle->output);
+	SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 }
 
 void fn_17_9A40(SfxHandle* handle, SfxFrame* frame)
 {
-	fn_17_F7F8(handle->decoder, frame->format, handle->output);
+	SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 }
 
 int fn_17_9A70(SfxHandle* handle, int format)
@@ -680,7 +680,7 @@ void fn_17_A010(SfxHandle* handle, SfxFrame* frame, long depth, void* output)
 		case 0x20:
 			if (sfxcnv_can_convert(handle, 0xD) == 1) {
 				handle->conversion = 0xD;
-				fn_17_F058(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F4E8(&input, &result, handle->output);
 			break;
@@ -730,14 +730,14 @@ void fn_17_A188(SfxHandle* handle, SfxFrame* frame, long depth, void* output)
 		case 0x10:
 			if (sfxcnv_can_convert(handle, 0xB) == 1) {
 				handle->conversion = 0xB;
-				fn_17_F7F8(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F5F8(&input, &result, handle->output);
 			break;
 		case 0x20:
 			if (sfxcnv_can_convert(handle, 0xD) == 1) {
 				handle->conversion = 0xD;
-				fn_17_F058(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F4EC(&input, &result, handle->output);
 			break;

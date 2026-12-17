@@ -91,7 +91,7 @@ void fn_17_8CBC(SfxHandle* handle, s32 first, s32 second, s32 mode)
 
 void fn_17_8CE0(SfxHandle* handle, SfxFrameInfo* frame, s32* first, s32* second)
 {
-	fn_17_10664(handle->convert_handle, frame->index, first, second);
+	SFXZ_GetZfrmRange(handle->convert_handle, frame->index, first, second);
 }
 
 void fn_17_8D08(SfxHandle* handle, float* near_z, float* far_z)
@@ -147,9 +147,9 @@ void fn_17_8DA0(SfxHandle* handle, s32 x, s32 y)
 	input[0]       = x;
 	input[1]       = y;
 	if (fn_80221610(input, lbl_17_rodata_408, lbl_17_rodata_410, output) == NULL) {
-		fn_17_108A8(convert_handle, 0, 0);
+		SFXZ_SetTagInf(convert_handle, 0, 0);
 	} else {
-		fn_17_108A8(convert_handle, output[0], output[1]);
+		SFXZ_SetTagInf(convert_handle, output[0], output[1]);
 	}
 	handle->tag_valid = 1;
 }
