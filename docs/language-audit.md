@@ -1695,6 +1695,18 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec buffer unit (movieD)
+
+`src/movieD/cri/sfbuf.c` owns movieD `.text 0x31994--0x3417C`: the eight
+buffers of a Sofdec handle (three stream joint ring buffers, two video frame
+buffers, two audio ring buffers and the user output buffer), their creation
+from the handle parameters (`SFBUF_InitHn`) and the read/write interface the
+transfer modules use. The PS2 build carries the same 52 unmangled function
+names in this order and relocations that name the same callees. It is C for
+the same reason as the other CRI Sofdec units. 46 of 52 functions match; the
+others differ in register assignment or load scheduling, so the unit stays
+`NonMatching`.
+
 ## CRI Sofdec concatenated playback unit (movieD)
 
 `src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the
