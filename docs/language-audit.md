@@ -1837,6 +1837,19 @@ keeps one return through a result variable; with a return per branch the
 configured compiler turns the last test into a branch-free select and
 inlines the function into the searches.
 
+## CRI MPV empty B picture unit (movieD)
+
+`src/movieD/cri/mpvbpic.c` owns movieD `.text 0x175CC--0x178B8` and the
+macroblock address increment code table in `.data 0x236E0--0x23728`. The PS2
+build places `MPV_IsEmptyBpic` alone between the `mpvdel` and `mpverr`
+functions, and on the GameCube it follows the reversed `mpvdel` functions
+instead of preceding them, so it is a unit of its own (CORROBORATED); the
+unit and table names are inferred. The table values are the MPEG-1/2
+`macroblock_address_increment` codes (VERIFIED against the retail data). It
+is C for the same reason as the CRI Sofdec units and matches in full. Its
+bit reader is the one of `mpsdec.c`; the variable-length read keeps a signed
+length and advances the position before the shift, as the retail code does.
+
 ## CRI MPV picture decoding and information units (movieD)
 
 `src/movieD/cri/mpvfrm.c` owns movieD `.text 0x17AE8--0x17F70`
