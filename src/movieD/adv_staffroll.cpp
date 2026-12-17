@@ -199,13 +199,11 @@ int ADV_STAFFROLL::GetMsg()
 	return 5;
 }
 
+// Retail keeps RenderQuad out of line in both callers while inlining every
+// other helper of the class.
+#pragma dont_inline on
 void ADV_STAFFROLL::RenderQuad(sSTAFFROLLLINES* line, f32 w, f32 h)
 {
-	f32 zero;
-	f32 yh;
-	f32 y;
-	f32 one;
-	f32 half;
 	u32 saved;
 	STAFFROLL_VERTEX q[4];
 	RwRGBA col;
@@ -215,41 +213,34 @@ void ADV_STAFFROLL::RenderQuad(sSTAFFROLLLINES* line, f32 w, f32 h)
 	col = line->Color;
 
 	q[0].x      = line->X;
-	y           = line->Y;
-	q[0].y      = y;
-	half        = 0.5f;
-	q[0].z      = half;
+	q[0].y      = line->Y;
+	q[0].z      = 0.5f;
 	q[0].colour = col;
-	zero        = 0.0f;
-	q[0].u      = zero;
-	q[0].v      = zero;
-
+	q[0].u      = 0.0f;
+	q[0].v      = 0.0f;
 	q[1].x      = line->X;
-	yh          = y + h;
-	q[1].y      = yh;
-	q[1].z      = half;
+	q[1].y      = line->Y + h;
+	q[1].z      = 0.5f;
 	q[1].colour = col;
-	q[1].u      = zero;
-	one         = 1.0f;
-	q[1].v      = one;
-
+	q[1].u      = 0.0f;
+	q[1].v      = 1.0f;
 	q[2].x      = line->X + w;
-	q[2].y      = y;
-	q[2].z      = half;
+	q[2].y      = line->Y;
+	q[2].z      = 0.5f;
 	q[2].colour = col;
-	q[2].u      = one;
-	q[2].v      = zero;
-
+	q[2].u      = 1.0f;
+	q[2].v      = 0.0f;
 	q[3].x      = line->X + w;
-	q[3].y      = yh;
-	q[3].z      = half;
+	q[3].y      = line->Y + h;
+	q[3].z      = 0.5f;
 	q[3].colour = col;
-	q[3].u      = one;
-	q[3].v      = one;
+	q[3].u      = 1.0f;
+	q[3].v      = 1.0f;
 
 	fn_801942C0(4, q, 4);
 	fn_80194234(1, saved);
 }
+#pragma dont_inline reset
 
 // Copy one CSV field (honouring double quotes, dropping carriage returns);
 // returns the number of source characters consumed.

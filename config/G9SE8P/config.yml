@@ -130,6 +130,19 @@ modules:
     - UpdateLR__8ADV_MENUFi
     - UpdateUD2__8ADV_MENUFv
     - Clr__8ADV_MENUFv
+    - GetMsg__13ADV_STAFFROLLFv
+    - GetLine__13ADV_STAFFROLLCFPcPCcc
+    - Cache__13ADV_STAFFROLLCFv
+    - SpeedAdjust__13ADV_STAFFROLLFf
+    - StrCpy__13ADV_STAFFROLLCFPUsPCc
+    - GetLineNum__13ADV_STAFFROLLCFPCci
+    - Decode__13ADV_STAFFROLLFPCci
+    - ExecInfoWinOut__13ADV_STAFFROLLFv
+    - ExecInfoWinIn__13ADV_STAFFROLLFv
+    - ExecInfoWin__13ADV_STAFFROLLFv
+    - DispStaffRoll__13ADV_STAFFROLLFv
+    - ExecStaffRoll__13ADV_STAFFROLLFv
+    - Create__13ADV_STAFFROLLFP7TObject
     - fn_17_87CC
     - fn_17_8838
     - fn_17_89B8

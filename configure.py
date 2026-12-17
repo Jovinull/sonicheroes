@@ -15005,7 +15005,7 @@ config.libs = [
                 extra_cflags=["-inline auto,deferred", "-opt noschedule,nopeephole"],
             ),
             Object(
-                NonMatching,
+                Matching,
                 "movieD/adv_staffroll.cpp",
                 extra_cflags=["-opt noschedule,nopeephole", "-pooldata off"],
             ),
