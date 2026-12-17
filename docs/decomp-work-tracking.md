@@ -86,6 +86,7 @@ This file records active ownership so parallel decompilation work does not overl
 | Codex root lane | `game/SpAdvStgFailed.cpp` (`0x8013B76C`–`0x8013BC78`) | Complete; `pr-game-sp-adv-stg-failed-cpp` |
 | Codex rapid lane 1 | `game/perf_ps.cpp` (provisional `0x8001EDE0`–`0x8001EECC`) | Active; branch pending |
 | Codex | `rel/o_invoke_colli.cpp` (`TObjSetInvokeColli`, nine stage overlays) | Complete; `pr-stage-common-o-invoke-colli-cpp` |
+| Claude-02 2026-12-17 | movieD CRI CFT/GC `.text 0x5CC3C`–`0x604FC` (`movieD/cri/cft.c`, `movieD/cri/cft_coladj.c`) | In progress (NonMatching): both units split and reconstructed in part; two paired-single kernels (`fn_17_5E158`, `fn_17_5E728`) stay unreconstructed because they need inline assembly |
 
 The unified `advertiseD` reconstruction is complete on `pr-advertised`; do not
 open the superseded per-function or per-file advertise branches.
