@@ -41,6 +41,9 @@ movieD/cri/mwsffrm.c:
 movieD/cri/mwsfrna.c:
 	.text       start:0x0005157C end:0x0005160C
 
+movieD/cri/mwsfrsc.c:
+	.text       start:0x0005160C end:0x0005163C
+
 movieD/cri/mwsflsc.c:
 	.text       start:0x0005163C end:0x000520A4
 	.rodata     start:0x00001808 end:0x00001AF8
@@ -52,6 +55,9 @@ movieD/cri/mwsfsvm.c:
 
 movieD/cri/mwsfstm.c:
 	.text       start:0x00052530 end:0x000528C8
+
+movieD/cri/mwsfsee.c:
+	.text       start:0x000528C8 end:0x000528D4
 
 movieD/cri/mwsflib.c:
 	.text       start:0x00057E84 end:0x0005865C

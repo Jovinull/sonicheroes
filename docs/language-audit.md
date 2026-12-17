@@ -1630,7 +1630,16 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
-### CRI Sofdec stream unit (movieD)
+### CRI Sofdec resource and seamless-entry hook units (movieD)
+
+`src/movieD/cri/mwsfrsc.c` owns movieD `.text 0x5160C--0x5163C`
+(`mwPlySwitchToIdle`, the empty `mwPlySaveRsc`/`mwPlyRestoreRsc` and two
+unnamed empty functions) and `src/movieD/cri/mwsfsee.c` owns `.text
+0x528C8--0x528D4` (the empty `MWSFSEE_*` hooks). Both are C for the same reason
+as the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
+build carries in the reverse order). Both units are `Matching`.
+
+## CRI Sofdec stream unit (movieD)
 
 `src/movieD/cri/mwsfstm.c` owns movieD `.text 0x52530--0x528C8`: the
 `MWSTM_*` wrappers around the ADX stream (`ADXSTM_*`) in `main.dol`. It is C

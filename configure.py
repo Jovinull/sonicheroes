@@ -15038,6 +15038,11 @@ config.libs = [
             ),
             Object(
                 Matching,
+                "movieD/cri/mwsfrsc.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
+            ),
+            Object(
+                Matching,
                 "movieD/cri/mwsflsc.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
             ),
@@ -15049,6 +15054,11 @@ config.libs = [
             Object(
                 NonMatching,
                 "movieD/cri/mwsfstm.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
+            ),
+            Object(
+                Matching,
+                "movieD/cri/mwsfsee.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
             ),
             Object(
