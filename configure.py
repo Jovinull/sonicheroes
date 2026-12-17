@@ -15027,6 +15027,11 @@ config.libs = [
                 extra_cflags=["-str readonly", "-use_lmw_stmw on"],
             ),
             Object(
+                NonMatching,
+                "movieD/cri/sfsee.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred", "-opt nocse"],
+            ),
+            Object(
                 Matching,
                 "movieD/cri/sfset.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],

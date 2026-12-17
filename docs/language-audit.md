@@ -1695,6 +1695,20 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec seek unit (movieD)
+
+`src/movieD/cri/sfsee.c` owns movieD `.text 0x45DCC--0x472E0`: the head
+analysis that finds a stream's byte rate, the file size, total time and byte
+rate setters, and the time/position conversions used for seeking (`SFD_*`,
+`SFSEE_*` and `sfsee_*`). The PS2 build carries the same 31 unmangled names
+in this order, and its relocations name the callees (`SFCON_IsEndcodeSkip`,
+`SFHDS_InitFhd`, `SFHDS_GetMuxVerNum`, `SFPL2_Standby`, `SFPLY_Stop`,
+`SFSET_GetCond`, `SFSET_SetCond`, `SFTIM_InitTtu`, `SFTRN_CallTrSetup`,
+`SFTRN_IsSetup`, `UTY_MemsetDword`, `UTY_MulDiv`). It is C for the same
+reason as the other CRI Sofdec units and is built with `-opt nocse`. The unit
+stays `NonMatching`: 25 of 31 functions match; the source header lists the
+open differences.
+
 ## CRI Sofdec settings unit (movieD)
 
 `src/movieD/cri/sfset.c` owns movieD `.text 0x472E0--0x47CBC`: the handle
