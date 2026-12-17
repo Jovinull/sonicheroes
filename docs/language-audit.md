@@ -1695,6 +1695,14 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec timer statistics unit (movieD)
+
+`src/movieD/cri/sftmr.c` owns movieD `.text 0x4B444--0x4B508`:
+`SFTMR_InitTsum` and `SFTMR_AddTsum`, whose unmangled names the PS2 build
+carries. It is C for the same reason as the other CRI Sofdec units, and its
+two functions repeat `UTY_InitTsum`/`UTY_AddTsum` from `utytmr.c`. The unit
+is `Matching`.
+
 ## CRI Sofdec time-stamp tester unit (movieD)
 
 `src/movieD/cri/sftst.c` owns movieD `.text 0x4B508--0x4C828`, `.rodata
