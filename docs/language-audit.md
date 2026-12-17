@@ -1695,6 +1695,21 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec ADX audio transfer unit (movieD)
+
+`src/movieD/cri/sfadxt.c` owns movieD `.text 0x2F120--0x31248`, the
+`SFD_tr_ad_adxt` transfer table, the leading-silence block and the constants
+in `.rodata 0xDF0--0xE58`, and `.bss 0x6A50--0x6A78` (the last player state,
+the last player error and the player creation parameters set by
+`SFD_SetAdxtPara`). It creates the ADXT player of a Sofdec handle, copies the
+demultiplexed ADX stream into its stream joint, aligns the start of the audio
+with the video and reports the audio time. The PS2 build carries the same 59
+unmangled function names in this order and relocations that name the same
+callees. It is C for the same reason as the other CRI Sofdec units. 57 of 59
+functions match; `SFADXT_Create` differs in register assignment and
+`sfadxt_AdjustSync` in register assignment and one register move, so the unit
+stays `NonMatching`.
+
 ## CRI Sofdec application audio output unit (movieD)
 
 `src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x31994` and the

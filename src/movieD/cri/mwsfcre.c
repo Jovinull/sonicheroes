@@ -39,7 +39,7 @@
 extern void* SFD_Create(void* crepr, s32 arg);                   /* SFD_Create */
 extern s32 SFD_Destroy(void* sfd);                               /* SFD_Destroy */
 extern void fn_17_40F54(void* mpvprm, void** rfb, void** tab);   /* SFD_SetMpvParaTbl */
-extern void fn_17_30FF8(void* adxtprm);                          /* SFD_SetAdxtPara */
+extern void SFD_SetAdxtPara(void* adxtprm);                      /* SFD_SetAdxtPara */
 extern s32 SFD_GetTrHn(void* sfd, s32 type, void** hn);          /* SFD_GetTrHn */
 extern s32 SFD_SetSupplySj(void* sfd, void* supply);             /* SFD_SetSupplySj */
 extern void fn_17_40AFC(void* sfd, u8* buf, s32 nfrm, s32 size); /* SFD_SetPicUsrBuf */
@@ -118,7 +118,7 @@ typedef struct MwsfcreMpvPrm {
 	s32 unk20;   /* 0x20 */
 } MwsfcreMpvPrm;
 
-/* ADX transfer parameters (0x24 bytes, fn_17_30FF8). */
+/* ADX transfer parameters (0x24 bytes, SFD_SetAdxtPara). */
 typedef struct MwsfcreAdxtPrm {
 	s32 unk0;    /* 0x00 */
 	s32 unk4;    /* 0x04 */
@@ -633,7 +633,7 @@ void* mwsfcre_CreateSfd(MwsfdHn mwply, MwsfdCrePrm* cprm)
 	fn_17_40F54(&mwsfcre_mpvprm, rfb, tab);
 	switch (ftype) {
 		case 1:
-			fn_17_30FF8(&mwsfcre_adxtprm);
+			SFD_SetAdxtPara(&mwsfcre_adxtprm);
 			break;
 	}
 	sfd = SFD_Create(&crepr, 0);
