@@ -59,7 +59,7 @@ s32 MPV_GetLinkFlg(MPV mpv, s32* flg0, s32* flg1)
 	if (MPVLIB_CheckHn(mpv) != 0) {
 		return MPVERR_SetCode(NULL, MPVINF_ERR_GETLINKFLG);
 	}
-	*flg0 = mpv->unk284;
-	*flg1 = mpv->unk288;
+	*flg0 = mpv->closedgop;
+	*flg1 = mpv->brokenlink;
 	return 0;
 }

@@ -18,6 +18,17 @@ extern "C" {
 #define MPV_DLM_SEQ    0x40 /* 0x000001B3 */
 #define MPV_DLM_SEQEND 0x80 /* 0x000001B7 */
 
+/* MpvObj.codec: unknown, MPEG-1 (no sequence extension) or MPEG-2. The
+   MPEG-2 streams go to the alternative decoder. */
+#define MPV_CODEC_UNKNOWN 0
+#define MPV_CODEC_MPEG1   1
+#define MPV_CODEC_ALT     2
+
+/* MpvObj.lastsc: kind of the last decoded header. */
+#define MPV_SC_SEQ 1
+#define MPV_SC_GOP 2
+#define MPV_SC_PIC 3
+
 typedef void (*MpvErrFn)(void* obj, s32 code);
 
 /* Error information of the library and of each handle. */
@@ -42,8 +53,8 @@ typedef struct MpvPlane {
 typedef struct MpvPicAtr {
 	s32 width;    /* 0x00 */
 	s32 height;   /* 0x04 */
-	s32 unk8;     /* 0x08 */
-	s32 unkC;     /* 0x0C */
+	s32 mbw;      /* 0x08 (width in macroblocks) */
+	s32 mbh;      /* 0x0C (height in macroblocks) */
 	s32 frate;    /* 0x10 */
 	s32 tref;     /* 0x14 */
 	s32 ptype;    /* 0x18 */
@@ -69,6 +80,24 @@ typedef struct MpvFrm {
 #define MPV_COND_NUM 16
 
 /* Decoder state at handle offset 0x78 (partial). */
+typedef void (*MpvFn)(void);
+typedef void (*MpvUsrFn)(void* obj, s32 sc);
+
+/* Output of the user data that follows one kind of header. */
+typedef struct MpvUsrSj {
+	CriStream* sj; /* 0x0 */
+	MpvUsrFn func; /* 0x4 (called after each copy) */
+	void* obj;     /* 0x8 */
+} MpvUsrSj;
+
+/* Motion vector parameters of one direction. */
+typedef struct MpvMv {
+	s32 fullpel; /* 0x0 (full_pel_*_vector) */
+	s32 rsize;   /* 0x4 (*_f_code minus one) */
+	s32 shift;   /* 0x8 (27 - rsize) */
+	s32 f;       /* 0xC (1 << rsize) */
+} MpvMv;
+
 typedef struct MpvDec {
 	u8 unk0[0x18];
 	s32 dctcnt0; /* 0x18 (first MPV_GetDctCnt output) */
@@ -103,16 +132,32 @@ typedef struct MpvObj {
 	MpvPicAtr atr;          /* 0x1D0 (attributes of the last picture) */
 	MpvErrInf err;          /* 0x220 */
 	MpvFrm frm;             /* 0x234 (parameters of the current picture) */
-	u8 unk264[0x278 - 0x264];
-	s32 bitrate;  /* 0x278 (bit_rate, 400 bit/s units) */
-	s32 vbvsiz;   /* 0x27C (vbv_buffer_size, 16 kbit units) */
-	s32 unk280;   /* 0x280 */
-	s32 unk284;   /* 0x284 (first MPV_GetLinkFlg output) */
-	s32 unk288;   /* 0x288 (second MPV_GetLinkFlg output) */
-	s32 vbvdelay; /* 0x28C (vbv_delay, 90 kHz ticks) */
-	u8 unk290[0x2B8 - 0x290];
-	s32 unk2B8; /* 0x2B8 */
-	u8 unk2BC[0x324 - 0x2BC];
+	u8 unk264[0x274 - 0x264];
+	s32 aspect;     /* 0x274 (aspect_ratio_information) */
+	s32 bitrate;    /* 0x278 (bit_rate, 400 bit/s units) */
+	s32 vbvsiz;     /* 0x27C (vbv_buffer_size, 16 kbit units) */
+	s32 cpf;        /* 0x280 (constrained_parameters_flag) */
+	s32 closedgop;  /* 0x284 (closed_gop, first MPV_GetLinkFlg output) */
+	s32 brokenlink; /* 0x288 (broken_link, second MPV_GetLinkFlg output) */
+	s32 vbvdelay;   /* 0x28C (vbv_delay, 90 kHz ticks) */
+	MpvFn mbfn;     /* 0x290 (selected by the picture size) */
+	MpvFn picfn;    /* 0x294 (selected by the picture type) */
+	MpvFn fn298;    /* 0x298 */
+	MpvFn fn29C;    /* 0x29C */
+	MpvFn fn2A0;    /* 0x2A0 */
+	MpvFn fn2A4;    /* 0x2A4 */
+	MpvFn fn2A8;    /* 0x2A8 */
+	MpvFn fn2AC;    /* 0x2AC */
+	MpvFn fn2B0;    /* 0x2B0 */
+	MpvFn fn2B4;    /* 0x2B4 */
+	s32 unk2B8;     /* 0x2B8 */
+	u8 unk2BC[0x2C0 - 0x2BC];
+	MpvMv fwd; /* 0x2C0 (forward motion vector parameters) */
+	u8 unk2D0[0x2E4 - 0x2D0];
+	MpvMv bwd; /* 0x2E4 (backward motion vector parameters) */
+	u8 unk2F4[0x30C - 0x2F4];
+	s32 lastmb; /* 0x30C (number of macroblocks minus one) */
+	u8 unk310[0x324 - 0x310];
 	u8* buf[6]; /* 0x324 */
 	u8 unk33C[0x340 - 0x33C];
 	u8 buf340[0x80];
@@ -121,24 +166,33 @@ typedef struct MpvObj {
 	u8 buf4C0[0x80];
 	u8 buf540[0x80];
 	u8 buf5C0[0x80];
-	u8 buf640[0xCC0 - 0x640];
+	u8 buf640[0xC40 - 0x640];
+	u8 iqmat[64]; /* 0xC40 (intra quantiser matrix) */
+	u8 nqmat[64]; /* 0xC80 (non-intra quantiser matrix) */
 	u8 bufCC0[0x12C0 - 0xCC0];
-	s32 unk12C0; /* 0x12C0 */
-	s32 unk12C4; /* 0x12C4 */
-	u8 unk12C8[0x12D4 - 0x12C8];
-	s32 unk12D4;   /* 0x12D4 (2 selects the alternative decoder) */
-	s32 unk12D8;   /* 0x12D8 */
-	s32 unk12DC;   /* 0x12DC */
-	s32 unk12E0;   /* 0x12E0 */
-	s32 unk12E4;   /* 0x12E4 */
-	void* unk12E8; /* 0x12E8 */
-	void* unk12EC; /* 0x12EC */
-	s32 unk12F0;   /* 0x12F0 */
-	s32 unk12F4;   /* 0x12F4 */
-	void* unk12F8; /* 0x12F8 */
-	void* unk12FC; /* 0x12FC */
-	s32 unk1300;   /* 0x1300 */
-	u8 unk1304[0x2000 - 0x1304];
+	s32 unk12C0;       /* 0x12C0 */
+	s32 unk12C4;       /* 0x12C4 */
+	CriChunk ck;       /* 0x12C8 (chunk of the header being decoded) */
+	s32 bitofs;        /* 0x12D0 (bit offset left in the first byte of ck) */
+	s32 codec;         /* 0x12D4 (MPV_CODEC_*) */
+	s32 unk12D8;       /* 0x12D8 */
+	s32 unk12DC;       /* 0x12DC */
+	s32 unk12E0;       /* 0x12E0 */
+	s32 unk12E4;       /* 0x12E4 */
+	void* unk12E8;     /* 0x12E8 */
+	void* unk12EC;     /* 0x12EC */
+	s32 unk12F0;       /* 0x12F0 */
+	s32 unk12F4;       /* 0x12F4 */
+	void* unk12F8;     /* 0x12F8 */
+	void* unk12FC;     /* 0x12FC */
+	s32 unk1300;       /* 0x1300 */
+	s32 lastsc;        /* 0x1304 (MPV_SC_* of the last decoded header) */
+	MpvUsrSj usrsj[4]; /* 0x1308 (user data output per MPV_SC_*) */
+	u8* picusr;        /* 0x1338 (picture user data buffer) */
+	s32 picusrsiz;     /* 0x133C */
+	s32 picusrlen;     /* 0x1340 */
+	u8 mbpos[0xCA8];   /* 0x1344 (row and column of each macroblock) */
+	u8 unk1FEC[0x2000 - 0x1FEC];
 } MpvObj;
 
 typedef MpvObj* MPV;
@@ -161,6 +215,15 @@ s32 MPV_DecodeFrmSj(MPV mpv, CriStream* sj, MpvFrm* frm);
 s32 MPV_SkipFrmSj(MPV mpv, CriStream* sj);
 
 s32 MPV_GetPicAtr(MPV mpv, MpvPicAtr* atr);
+
+/* mpvhdec.c */
+s32 MPV_GoNextDelimSj(CriStream* sj);
+s32 MPVHDEC_GoNextDelim(u8** ptr, s32* len, s32* nbyte);
+s32 MPV_DecodePicAtr(MPV mpv, CriChunk* ck, s32* nbyte);
+s32 MPV_DecodePicAtrSj(MPV mpv, CriStream* sj);
+void MPV_GetPicUsr(MPV mpv, u8** buf, s32* len);
+void MPV_SetPicUsrBuf(MPV mpv, u8* buf, s32 siz);
+void MPV_SetUsrSj(MPV mpv, s32 sc, CriStream* sj, MpvUsrFn func, void* obj);
 s32 MPV_GetBitRate(MPV mpv, s32* bitrate);
 s32 MPV_GetVbvBufSiz(MPV mpv, s32* vbvsiz, s32* vbvdelay, s32* vbvocc);
 s32 MPV_GetLinkFlg(MPV mpv, s32* flg0, s32* flg1);

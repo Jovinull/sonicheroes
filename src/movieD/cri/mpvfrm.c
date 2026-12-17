@@ -25,7 +25,6 @@ void fn_17_15B5C(MPV mpv);
 void fn_17_15B7C(MPV mpv);
 s32 fn_17_183B0(CriStream* sj, s32 id, s32 len);
 s32 fn_17_18620(MPV mpv, CriStream* sj);
-s32 fn_17_188B0(CriStream* sj);
 void fn_17_2146C(void);
 void fn_17_21494(MPV mpv);
 void fn_17_21498(MPV mpv);
@@ -86,7 +85,7 @@ s32 MPV_DecodeFrmSj(MPV mpv, CriStream* sj, MpvFrm* frm)
 	fn_17_50208(gqr);
 	fn_17_2146C();
 	fn_17_11974();
-	if (mpv->unk12D4 == 2) {
+	if (mpv->codec == MPV_CODEC_ALT) {
 		return fn_17_2F0FC(mpv, sj, frm);
 	}
 	cnt0     = mpv->err.unkC;
@@ -114,7 +113,7 @@ s32 MPV_SkipFrmSj(MPV mpv, CriStream* sj)
 	}
 	err = MPVFRM_ERR_NOPIC;
 	for (;;) {
-		dlm = fn_17_188B0(sj);
+		dlm = MPV_GoNextDelimSj(sj);
 		if (dlm == 0) {
 			break;
 		}

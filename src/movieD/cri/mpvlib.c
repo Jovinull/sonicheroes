@@ -72,8 +72,6 @@ void fn_17_2F10C(MPV mpv);
 s32 fn_17_2F110(void);
 void fn_17_2F118(void);
 void fn_17_2F11C(void);
-void fn_17_1A91C(MPV mpv, u8* buf, s32 size);
-void fn_17_1A930(MPV mpv, s32 id, s32 arg2, s32 arg3, s32 arg4);
 
 /* Decoder tables of the GameCube decoder core. */
 extern u8* lbl_17_bss_69B8;
@@ -329,8 +327,8 @@ void mpvlib_InitPicAtr(MpvPicAtr* atr)
 {
 	atr->width    = 0;
 	atr->height   = 0;
-	atr->unk8     = 0;
-	atr->unkC     = 0;
+	atr->mbw      = 0;
+	atr->mbh      = 0;
 	atr->frate    = 0;
 	atr->tref     = 0;
 	atr->ptype    = 0;
@@ -399,7 +397,7 @@ MPV mpvlib_InitHn(MPV mpv)
 	mpv->unk12C4 = 0;
 	mpv->unk12F8 = lbl_17_bss_69E0;
 	mpv->unk12FC = lbl_17_bss_69DC;
-	mpv->unk12D4 = 0;
+	mpv->codec   = 0;
 	mpv->unk12D8 = 0;
 	mpv->unk12DC = 0;
 	mpv->unk12E0 = 0;
@@ -408,9 +406,9 @@ MPV mpvlib_InitHn(MPV mpv)
 	mpv->unk12EC = fn_17_21644;
 	mpv->unk12F4 = mpv->cond[7];
 	for (i = 0; i < 4; i++) {
-		fn_17_1A930(mpv, i, 0, 0, 0);
+		MPV_SetUsrSj(mpv, i, NULL, NULL, NULL);
 	}
-	fn_17_1A91C(mpv, NULL, 0);
+	MPV_SetPicUsrBuf(mpv, NULL, 0);
 	mpv->stat = MPVLIB_STAT_USED;
 	return mpv;
 }
