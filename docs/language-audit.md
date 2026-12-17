@@ -1766,6 +1766,33 @@ copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
 the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
 `sfmps_DecodeOneUnit` differs only in register assignment.
 
+## CRI Sofdec MPEG video transfer unit (movieD)
+
+`src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the
+`SFD_tr_vd_mpv` transfer table, the rounded frame rates and the two
+drop-frame time code tables in `.rodata 0x10C0--0x1160`, and `.bss
+0x9768--0x1B7F8` (the decoder parameters set by `SFD_SetMpvPara` and the
+decoder library work area). It is the video transfer module: it scans the
+video ring buffer for MPEG delimiters, decodes headers and pictures through
+the GameCube MPV decoder, skips late, defective or unwanted pictures,
+rebuilds time codes from PTS or from the previous picture, splits the frame
+buffer area into frames and hands decoded frames to the output side. The PS2
+build carries the same unmangled function names in this order (its
+`sfmpv_ChangePicUd`, `sfmpv_CopyPicUsrInf`, `sfmpv_PeekNextPicUd` and
+`sfmpv_GetVfrmDataFromFrmInf` have no GameCube code), the
+`sfmpv_fps_round`, `sfmpv_conv_29_97` and `sfmpv_conv_59_94` object names,
+and relocations that name the same callees. The two empty functions called by
+`mwPlyAttachM2v` and `mwPlyDetachM2v` keep address names (UNKNOWN). It is C
+for the same reason as the other CRI Sofdec units. 46 of 100 functions match.
+Several functions keep pointer locals (`addi rX, sfd, offset`) and unfolded
+constant compares that the configured compiler folds, the same gap as
+`sfmps_ChkFatal`. `SFMPV_ExecServer` and `SFMPV_GetRead` call
+`sfmpv_ExecServerSub` and `sfmpv_SetFrmInf`, which this source inlines; an
+explicit `-inline level=` option reproduces both calls (HYPOTHESIS for the
+cause) but changes `sftst.c` away from its retail code, so it is not used. The
+other differences are register assignment, scheduling and the unrolled frame
+count loop of `sfmpv_ChkBufSiz`, so the unit stays `NonMatching`.
+
 ## CRI Sofdec MPEG video frame pool unit (movieD)
 
 `src/movieD/cri/sfmpvf.c` owns movieD `.text 0x41164--0x415E0`: the frame
