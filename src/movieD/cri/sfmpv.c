@@ -525,21 +525,21 @@ s32 fn_17_1ABEC(MPV mpv);                                                /* dest
 s32 MPV_SetErrFunc(MPV mpv, void (*fn)(void* obj, s32 code), void* obj); /* set error callback */
 s32 fn_17_1A9BC(MPV mpv, s32 id, s32 val);                               /* set condition */
 s32 fn_17_1A030(MPV mpv, CriChunk* ck, s32* hdsiz);                      /* decode headers */
-s32 fn_17_17B90(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);                  /* decode a picture */
-s32 fn_17_17AE8(MPV mpv, SjObj* sj);                                     /* skip a picture */
-void fn_17_17F70(MPV mpv, s32* err, s32* errtype);                       /* get the error state */
+s32 MPV_DecodeFrmSj(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);              /* decode a picture */
+s32 MPV_SkipFrmSj(MPV mpv, SjObj* sj);                                   /* skip a picture */
+void MPV_GetLinkFlg(MPV mpv, s32* err, s32* errtype);                    /* get the error state */
 void fn_17_1ACD4(MPV mpv, s32* a, s32* b);
 s32 fn_17_175CC(s8* addr, s32 size, s32 npix);                     /* is an empty B picture */
 s32 MPV_CheckDelim(u8* ptr);                                       /* delimiter kind at ptr */
 s32 fn_17_1BAC8(s32 nhn, void* work);                              /* init */
 void fn_17_1B0E8(void);                                            /* finish */
 void fn_17_1A930(MPV mpv, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* set user data output */
-s32 fn_17_180AC(MPV mpv, s32* fps);                                /* get the frame rate */
-void fn_17_17FE4(MPV mpv, s32* bitrate, s32* unk, s32* vbvsiz);
+s32 MPV_GetBitRate(MPV mpv, s32* fps);                             /* get the frame rate */
+void MPV_GetVbvBufSiz(MPV mpv, s32* bitrate, s32* unk, s32* vbvsiz);
 s32 fn_17_1A160(MPV mpv, SjObj* sj);              /* decode the headers of a stream */
 void fn_17_1A91C(MPV mpv, u8* buf, s32 size);     /* set the user data buffer */
 void fn_17_1A8F8(MPV mpv, s32 id, s32* len);      /* get the user data length */
-s32 fn_17_1810C(MPV mpv, SfmpvPicAtr* atr);       /* get the picture attributes */
+s32 MPV_GetPicAtr(MPV mpv, SfmpvPicAtr* atr);     /* get the picture attributes */
 u8* MPV_BsearchDelim(u8* end, s32 len, s32 kind); /* search a delimiter backwards */
 
 s32 sfmpv_IsSkip(SfdObj* sfd, CriChunk* ck);
@@ -952,7 +952,7 @@ s32 sfmpv_IsVbvEnough(SfdObj* sfd)
 	if (sfd->unk78 != 0 && sfd->unkF4 == 0) {
 		return 1;
 	}
-	fn_17_180AC(mpv, &stat);
+	MPV_GetBitRate(mpv, &stat);
 	if (stat == SFMPV_MPVSTAT_VBVFULL) {
 		return 1;
 	}
@@ -1487,7 +1487,7 @@ s32 sfmpv_DecodePicAtr(SfdObj* sfd, CriChunk* ck, SjObj* sj, s32 first)
 		return ret;
 	}
 	fn_17_1A8F8(mpv, 0, &wk->usr.len);
-	if (fn_17_1810C(mpv, atr) != 0) {
+	if (MPV_GetPicAtr(mpv, atr) != 0) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_PICATR);
 	}
 	if (wk->seqid != atr->seqid) {
@@ -1818,10 +1818,10 @@ s32 sfmpv_FirstPicAtr(SfdObj* sfd, MPV mpv, SfmpvPicAtr* atr, CriChunk* ck)
 	if (sfd->mvinf.fps != 0) {
 		return 0;
 	}
-	if (fn_17_180AC(mpv, &fps) != 0) {
+	if (MPV_GetBitRate(mpv, &fps) != 0) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_FPS);
 	}
-	fn_17_17FE4(mpv, &bitrate, &unk, &vbv);
+	MPV_GetVbvBufSiz(mpv, &bitrate, &unk, &vbv);
 	if (SFSET_GetCond(sfd, SFMPV_COND_VBVCHK) == 0) {
 		wk->vbvsiz = 0;
 	} else {
@@ -1999,7 +1999,7 @@ void sfmpv_UpdateDefect(SfdObj* sfd, SfmpvPicAtr* atr, s32 skip)
 	wk     = SFMPV_WK(sfd);
 	defect = wk->defect;
 	if (wk->newseq != 0) {
-		fn_17_17F70(wk->mpv, &err, &errtype);
+		MPV_GetLinkFlg(wk->mpv, &err, &errtype);
 		if (err == 0 && errtype == 1) {
 			defect = 2;
 		}
@@ -2125,7 +2125,7 @@ s32 sfmpv_SkipFrm(SfdObj* sfd, SjObj* sj)
 	mpv = wk->mpv;
 	sfmpv_SetSkipTtu(sfd);
 	rtot = fn_80220BF0(sj, 0, 1);
-	err  = fn_17_17AE8(mpv, sj);
+	err  = MPV_SkipFrmSj(mpv, sj);
 	rtot = fn_80220BF0(sj, 0, 1) - rtot;
 	switch (err) {
 		case 0:
@@ -2190,7 +2190,7 @@ s32 sfmpv_DecodeFrm(SfdObj* sfd, SjObj* sj)
 	sfmpv_SetStartTtu(sfd);
 	tmr  = UTY_GetTmr();
 	rtot = fn_80220BF0(sj, 0, 1);
-	err  = fn_17_17B90(mpv, sj, &mfrm);
+	err  = MPV_DecodeFrmSj(mpv, sj, &mfrm);
 	rtot = fn_80220BF0(sj, 0, 1) - rtot;
 	SFTMR_AddTsum(&sfd->tsum[atr->ptype], UTY_GetTmr() - tmr);
 	sfd->unk998 += mfrm.unk28;
