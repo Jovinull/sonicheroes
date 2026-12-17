@@ -1695,6 +1695,16 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec video-output transfer unit (movieD)
+
+`src/movieD/cri/sfvom.c` owns movieD `.text 0x4B0A0--0x4B444` and `.rodata
+0x13B0--0x13E8`: the `SFVOM_*`/`sfvom_*` manual video-output transfer module
+and its `SFD_tr_vo_manu` interface table. The PS2 build carries the same 19
+unmangled function names and the table name, and its relocations name the
+callees. It is C for the same reason as the other CRI Sofdec units. The unit
+is `Matching`; the five helpers that are only inlined are kept in the
+movieD `force_active` list.
+
 ## CRI Sofdec timer statistics unit (movieD)
 
 `src/movieD/cri/sftmr.c` owns movieD `.text 0x4B444--0x4B508`:

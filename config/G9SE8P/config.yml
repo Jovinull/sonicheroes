@@ -218,6 +218,11 @@ modules:
     - UTY_TmrToMsec
     - UTY_TmrToUsec
     - UTY_SetTmrUnit
+    - sfvom_ChkTermFlg
+    - sfvom_IsTerm
+    - sfvom_ChkPrepFlg
+    - sfvom_IsPrepEnd
+    - sfvom_OutputServer
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt
