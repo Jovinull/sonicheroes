@@ -145,6 +145,10 @@ extern "C" {
 
 MwsfdLibWork* MWSFLIB_GetLibWorkPtr(void);
 s32 MWSFLIB_SetErrCode(s32 code);
+s32 MWSFRNA_GetOutPan(MwsfdHn mwply, s32 ch);
+void MWSFRNA_SetOutPan(MwsfdHn mwply, s32 ch, s32 pan);
+s32 MWSFRNA_GetOutVol(MwsfdHn mwply);
+void MWSFRNA_SetOutVol(MwsfdHn mwply, s32 vol);
 void MWSFSVM_Error(const char* fmt, ...);
 s32 MWSFSVM_TestAndSet(s32* flag);
 s32 MWSFSVM_LockSync(void);

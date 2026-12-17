@@ -38,6 +38,9 @@ movieD/cri/mwsffrm.c:
 	.text       start:0x0005023C end:0x0005157C
 	.rodata     start:0x00001640 end:0x00001808
 
+movieD/cri/mwsfrna.c:
+	.text       start:0x0005157C end:0x0005160C
+
 movieD/cri/mwsflib.c:
 	.text       start:0x00057E84 end:0x0005865C
 	.rodata     start:0x00002798 end:0x000029A8
