@@ -36,7 +36,7 @@ movieD/cri/sfxahn.c:
 
 movieD/cri/sfh.c:
 	.text       start:0x0004C828 end:0x0004FC4C
-	.rodata     start:0x000015D0 end:0x00001628
+	.rodata     start:0x00001590 end:0x00001628
 	.data       start:0x00024388 end:0x000243D0
 	.bss        start:0x0001B820 end:0x0001B838
 

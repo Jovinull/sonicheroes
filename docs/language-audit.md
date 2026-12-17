@@ -1698,7 +1698,7 @@ build carries in the reverse order). The unit is `Matching`.
 ## CRI Sofdec stream-header unit (movieD)
 
 `src/movieD/cri/sfh.c` owns movieD `.text 0x4C828--0x4FC4C`, `.rodata
-0x15D0--0x1628`, `.data 0x24388--0x243D0` and `.bss 0x1B820--0x1B838`: the
+0x1590--0x1628`, `.data 0x24388--0x243D0` and `.bss 0x1B820--0x1B838`: the
 `SFH_*` parser of the 0x800-byte SFD stream header and its helpers. It is C
 for the same reason as the other CRI Sofdec units (CRI C middleware; the PS2
 build carries the same 60 unmangled names in the reverse order). The unit
