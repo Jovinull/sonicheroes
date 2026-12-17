@@ -1695,6 +1695,17 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec PTS queue unit (movieD)
+
+`src/movieD/cri/sfpts.c` owns movieD `.text 0x4581C--0x45DCC`: the
+presentation-time-stamp ring queues kept per transfer buffer
+(`SFPTS_InitPtsQue`, `SFD_SetVideoPts`, `SFPTS_WritePtsQue`,
+`SFPTS_ReadPtsQue` and the `sfpts_*` helpers). The PS2 build carries the same
+8 unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `memset`). It is C for the same reason as
+the other CRI Sofdec units. The unit stays `NonMatching`: 6 of 8 functions
+match; the source header lists the open differences.
+
 ## CRI Sofdec seek unit (movieD)
 
 `src/movieD/cri/sfsee.c` owns movieD `.text 0x45DCC--0x472E0`: the head
