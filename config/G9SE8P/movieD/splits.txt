@@ -13,7 +13,7 @@ movieD/movie_manager.cpp:
 	.text       start:0x000000B4 end:0x000008E8
 	.rodata     start:0x00000000 end:0x00000008
 
-movieD/movie_playsub.cpp:
+movieD/moviePlaySub.cpp:
 	.text       start:0x000008E8 end:0x000029D0
 	.ctors      start:0x00000000 end:0x00000004
 	.rodata     start:0x00000008 end:0x00000080

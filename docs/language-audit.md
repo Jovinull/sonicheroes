@@ -2545,14 +2545,16 @@ both policies and independent whole-object/control-flow/consumer reviews pass.
 No runtime or physical-hardware validation is claimed.
 
 
-## movieD game movie units (`movie_manager.cpp`, `movie_playsub.cpp`)
+## movieD game movie units (`movie_manager.cpp`, `moviePlaySub.cpp`)
 
 `movieD/movie_manager.cpp` (`.text 0xB4-0x8E8`, `.rodata 0x0-0x8`) is the
-Sofdec wrapper class `MovieManager`, and `movieD/movie_playsub.cpp` (`.text
+Sofdec wrapper class `MovieManager`, and `movieD/moviePlaySub.cpp` (`.text
 0x8E8-0x29D0`, `.ctors`, `.rodata 0x8-0x80`, `.data 0x18-0x108`, `.bss
 0x10-0x60`) is the movie player task `MOVIE_PLAYSUB`, its module hooks and the
 static initializer. They replace the former `movie_play_register.cpp`, whose
-`__sinit` is now emitted by the player unit. The class and method names, and
+`__sinit` is now emitted by the player unit. The player file name is
+CORROBORATED by the PS2 overlay's static-initializer record for
+`moviePlaySub.cpp`; the manager file name is UNKNOWN. The class and method names, and
 their order, come from the PS2 `MOVIE.BIN` symbols (CORROBORATED); the GameCube
 functions appear in the same order.
 

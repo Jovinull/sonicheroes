@@ -9,7 +9,9 @@
 // 0x8-0x80, .data 0x18-0x108 and .bss 0x10-0x60 (VERIFIED by the references
 // of these functions; data 0x0-0x18 and bss 0x0-0x10 belong to no unit dtk
 // can name). The next unit (0x29D0) is the staff-roll/select cluster these
-// methods call into. The file name is UNKNOWN.
+// methods call into. File name: the PS2 MOVIE.BIN overlay has a static
+// initializer record for moviePlaySub.cpp, and this unit owns the module's
+// only static initializer (CORROBORATED).
 //
 // Names: the PS2 MOVIE.BIN overlay has these methods in the same order with
 // the same call structure (CORROBORATED); there the global object is called

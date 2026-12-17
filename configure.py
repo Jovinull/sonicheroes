@@ -14996,7 +14996,7 @@ config.libs = [
             ),
             Object(
                 Matching,
-                "movieD/movie_playsub.cpp",
+                "movieD/moviePlaySub.cpp",
                 extra_cflags=["-inline auto,deferred", "-opt noschedule,nopeephole", "-pooldata off"],
             ),
             Object(

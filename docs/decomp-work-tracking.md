@@ -4,7 +4,7 @@ This file records active ownership so parallel decompilation work does not overl
 
 | Owner | Scope | Status |
 | --- | --- | --- |
-| Claude-02 2026-12-17 | movieD game code `.text 0xB4`–`0x87CC` and CRI pixel converters `0x5CC3C`–`0x604FC` | In progress: `movieD/movie_manager.cpp` and `movieD/movie_playsub.cpp` (`0xB4`–`0x29D0`) complete and matching; the rest of both ranges is still open. |
+| Claude-02 2026-12-17 | movieD game code `.text 0xB4`–`0x87CC` and CRI pixel converters `0x5CC3C`–`0x604FC` | In progress: `movieD/movie_manager.cpp` and `movieD/moviePlaySub.cpp` (`0xB4`–`0x29D0`) complete and matching; the rest of both ranges is still open. |
 | Codex 2026-10-12 | `rel/sp_dashpanel.cpp`, whole Stage 40 dash panel | Fourteen native bodies and owned data exact; corrected original boundaries and five module-local base aliases; full verification recorded in the PR |
 | Codex 2026-10-13 | `game/enemy_voice.cpp`, GameCube-inferred controller-family unit | Native 11/11 bodies, five owned sections and 113 relocations exact; class-name pointers included, two native class labels corrected, no object permutation. All 18 artifact hashes and 204 tests pass; historical filename/boundary remains an explicit hypothesis. |
 | Codex 2026-10-12 | `rel/o_s11_door.cpp`, complete Stage 11 door unit | Complete on `decomp/s11-door-20261012`: 15/15 functions, 5,408 code bytes, 636 owned data bytes and 353 relocations exact; all 18 artifact hashes and 187 tests pass; stacked on PR #623 |

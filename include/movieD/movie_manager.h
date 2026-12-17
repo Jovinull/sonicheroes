@@ -5,7 +5,7 @@
 
 // movieD's game-side view of one Sofdec movie (MovieManager) and the types it
 // shares with MOVIE_PLAYSUB. Offsets are VERIFIED by the GameCube code of
-// movieD/movie_manager.cpp and movieD/movie_playsub.cpp; names come from the
+// movieD/movie_manager.cpp and movieD/moviePlaySub.cpp; names come from the
 // PS2 MOVIE.BIN symbols (MovieManager, MovieCPRMInfo, MwsfdFrmObj, MVBUF_TYPE,
 // MODESWITCH_ENUM: CORROBORATED) or from the CRI SDK (Mwsfd* fields:
 // HYPOTHESIS where the field is not used here).
