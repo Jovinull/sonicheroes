@@ -145,7 +145,7 @@ s32 fn_17_8838(const void* data)
 	return 20;
 }
 
-void fn_17_8850(const u8* data, s32 size, const u8** found, s32* found_size)
+void SUD_SearchSudDat(const u8* data, s32 size, const u8** found, s32* found_size)
 {
 	s32 i;
 	const u8* cursor = data;

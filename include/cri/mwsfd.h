@@ -33,55 +33,71 @@ typedef struct MwsfdIf {
 } MwsfdIf;
 
 typedef struct MwsfdObj {
-	MwsfdIf* vtbl;    /* 0x000 */
-	s32 used;         /* 0x004 */
-	s32 stat;         /* 0x008 */
-	s32 sync;         /* 0x00C (compared with 1 by the sync-mode setters) */
-	s32 unk10;        /* 0x010 (HYPOTHESIS: bit rate; mwPlySetReloadTime turns it into bytes) */
-	u8 pad14[0x2C];   /* 0x014 */
-	void* sfd;        /* 0x040 */
-	void* stm;        /* 0x044 */
-	void* adxt;       /* 0x048 */
-	void* lsc;        /* 0x04C */
-	u8 pad50[0xC];    /* 0x050 */
-	s32 reqsvrbdr;    /* 0x05C */
-	s32 mwplysvrflg;  /* 0x060 */
-	s32 sfdsvrflg;    /* 0x064 */
-	s32 unk68;        /* 0x068 */
-	u8 pad6C[0x4];    /* 0x06C */
-	s8 unk70;         /* 0x070 */
-	s8 unk71;         /* 0x071 */
-	s8 pausesw;       /* 0x072 (last mwSfdPause switch) */
-	u8 pad73[0x1];    /* 0x073 */
-	s32 unk74;        /* 0x074 */
-	u8 pad78[0x4];    /* 0x078 */
-	s32 unk7C;        /* 0x07C */
-	s32 unk80;        /* 0x080 */
-	s32 unk84;        /* 0x084 */
-	u8 pad88[0x20];   /* 0x088 */
-	void* sfx;        /* 0x0A8 */
-	u8 padAC[0x64];   /* 0x0AC */
-	char* fname;      /* 0x110 */
-	s32 fnamelen;     /* 0x114 (capacity of fname) */
-	s32 reqstart;     /* 0x118 */
-	s32 unk11C;       /* 0x11C */
-	s32 unk120;       /* 0x120 */
-	s32 unk124;       /* 0x124 */
-	CriStream* sj128; /* 0x128 (reset before a stream starts; name UNKNOWN) */
-	void* sji;        /* 0x12C */
-	s32 unk130;       /* 0x130 */
-	s32 sjbufsize;    /* 0x134 */
-	u8 pad138[0x4];   /* 0x138 */
-	s32 unk13C;       /* 0x13C */
-	s32 unk140;       /* 0x140 */
-	s32 unk144;       /* 0x144 */
-	s32 unk148;       /* 0x148 */
-	CriStream* sjmem; /* 0x14C (memory SJ built by mwSfdStartMem) */
-	void* memaddr;    /* 0x150 */
-	s32 memlen;       /* 0x154 */
-	u8 pad158[0x94];  /* 0x158 */
-	MwsfdSst sst;     /* 0x1EC */
-	u8 pad204[0x24];  /* 0x204 */
+	MwsfdIf* vtbl;        /* 0x000 */
+	s32 used;             /* 0x004 */
+	s32 stat;             /* 0x008 */
+	s32 sync;             /* 0x00C (compared with 1 by the sync-mode setters) */
+	s32 unk10;            /* 0x010 (HYPOTHESIS: bit rate; mwPlySetReloadTime turns it into bytes) */
+	u8 pad14[0x8];        /* 0x014 */
+	s32 maxskip;          /* 0x01C (frames mwPlyGetCurFrm may drop to catch up) */
+	u8 pad20[0x20];       /* 0x020 */
+	void* sfd;            /* 0x040 */
+	void* stm;            /* 0x044 */
+	void* adxt;           /* 0x048 */
+	void* lsc;            /* 0x04C */
+	u8 pad50[0x4];        /* 0x050 */
+	s32 frmsync;          /* 0x054 */
+	u8 pad58[0x4];        /* 0x058 */
+	s32 reqsvrbdr;        /* 0x05C */
+	s32 mwplysvrflg;      /* 0x060 */
+	s32 sfdsvrflg;        /* 0x064 */
+	s32 unk68;            /* 0x068 */
+	u8 pad6C[0x4];        /* 0x06C */
+	s8 unk70;             /* 0x070 */
+	s8 unk71;             /* 0x071 */
+	s8 pausesw;           /* 0x072 (last mwSfdPause switch) */
+	u8 pad73[0x1];        /* 0x073 */
+	s32 unk74;            /* 0x074 */
+	void* curfrm;         /* 0x078 (SFD frame held by mwPlyGetCurFrm) */
+	s32 unk7C;            /* 0x07C */
+	s32 unk80;            /* 0x080 */
+	s32 unk84;            /* 0x084 (frames dropped by mwPlyGetCurFrm) */
+	s32 frmdtl[7];        /* 0x088 (detail words copied from the SFD frame) */
+	s32 unkA4;            /* 0x0A4 */
+	void* sfx;            /* 0x0A8 */
+	u8 padAC[0x8];        /* 0x0AC */
+	s32 coladjchk;        /* 0x0B4 (colour adjustment already checked) */
+	s32 coladj;           /* 0x0B8 */
+	u8 innerpicusr[0x18]; /* 0x0BC (inner user-data buffer; size UNKNOWN) */
+	u8* picusrbufptr;     /* 0x0D4 */
+	u8* picusrbuf;        /* 0x0D8 */
+	s32 picusrbufsize;    /* 0x0DC */
+	u8* picusrdat;        /* 0x0E0 */
+	s32 picusrlen;        /* 0x0E4 */
+	u8 padE8[0x14];       /* 0x0E8 */
+	s32 ainfcnt;          /* 0x0FC */
+	u8 pad100[0x10];      /* 0x100 */
+	char* fname;          /* 0x110 */
+	s32 fnamelen;         /* 0x114 (capacity of fname) */
+	s32 reqstart;         /* 0x118 */
+	s32 unk11C;           /* 0x11C */
+	s32 unk120;           /* 0x120 */
+	s32 unk124;           /* 0x124 */
+	CriStream* sj128;     /* 0x128 (reset before a stream starts; name UNKNOWN) */
+	void* sji;            /* 0x12C */
+	s32 unk130;           /* 0x130 */
+	s32 sjbufsize;        /* 0x134 */
+	u8 pad138[0x4];       /* 0x138 */
+	s32 unk13C;           /* 0x13C */
+	s32 unk140;           /* 0x140 */
+	s32 unk144;           /* 0x144 */
+	s32 unk148;           /* 0x148 */
+	CriStream* sjmem;     /* 0x14C (memory SJ built by mwSfdStartMem) */
+	void* memaddr;        /* 0x150 */
+	s32 memlen;           /* 0x154 */
+	u8 pad158[0x94];      /* 0x158 */
+	MwsfdSst sst;         /* 0x1EC */
+	u8 pad204[0x24];      /* 0x204 */
 } MwsfdObj;
 
 typedef MwsfdObj* MwsfdHn;

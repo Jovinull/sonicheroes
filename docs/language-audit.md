@@ -1630,7 +1630,19 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
-### CRI Sofdec library unit (movieD)
+### CRI Sofdec frame unit (movieD)
+
+`src/movieD/cri/mwsffrm.c` owns movieD `.text 0x5023C--0x5157C` and
+`.rodata 0x1640--0x1808`: frame retrieval and release (`mwPlyGetCurFrm`,
+`mwPlyRelCurFrm`), frame-information conversion between the SFD and MWSFD
+records, picture user data and colour-adjustment checks. It is C for the same
+reason as the other CRI Sofdec units: CRI shipped the middleware as a C
+library, its symbols are unmangled, and the PS2 build carries the same
+unmangled names in the reverse order (`-inline deferred`). Language evidence
+is CORROBORATED by the PS2 symbol table; the unit stays `NonMatching` until its
+two remaining functions are exact.
+
+## CRI Sofdec library unit (movieD)
 
 `src/movieD/cri/mwsflib.c` owns movieD `.text 0x57E84--0x5865C`,
 `.rodata 0x2798--0x29A8` and `.bss 0x1BAA0--0x1CD20`: library init and finish
