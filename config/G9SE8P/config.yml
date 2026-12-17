@@ -122,6 +122,14 @@ modules:
     - Wait30FPS__13MOVIE_PLAYSUBFv
     - End__13MOVIE_PLAYSUBFv
     - __ct__13MOVIE_PLAYSUBFv
+    - OnLoop__8ADV_MENUFv
+    - Set__8ADV_MENUFi
+    - Commit__8ADV_MENUFv
+    - UpdateQUAD2__8ADV_MENUFiii
+    - UpdateQUAD__8ADV_MENUFi
+    - UpdateLR__8ADV_MENUFi
+    - UpdateUD2__8ADV_MENUFv
+    - Clr__8ADV_MENUFv
     - fn_17_87CC
     - fn_17_8838
     - fn_17_89B8

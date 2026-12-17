@@ -139,6 +139,7 @@
     "game/player/player_barrier.cpp",
     "game/skyfs_adx.c",
     "game/storyTable.cpp",
+    "movieD/adv_menu.cpp",
     "movieD/moviePlaySub.cpp",
     "movieD/movie_manager.cpp",
     "rel/chao_ctor.cpp",

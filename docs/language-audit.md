@@ -2577,6 +2577,19 @@ Twenty methods that nothing in the module references are kept with
 size of the fade colour object `lbl_17_bss_48` are HYPOTHESIS. The original
 source line order is not claimed.
 
+## movieD `ADV_MENU` copy (`movieD/adv_menu.cpp`)
+
+movieD `.text 0x29D0-0x33F4` is the thirteen `ADV_MENU` methods in the PS2
+order (`SetSelect` to the constructor; names CORROBORATED by the PS2 symbols,
+where the class is in the main executable). The bodies are the autosaveD
+`adv_menu.cpp` source as a real class. This copy needs `-inline auto,deferred`
+with the definitions in reverse emission order: retail expands `Commit` into
+`Set` and every `Update*` method although `Commit` is emitted after `Set`,
+which only deferred inlining does (the autosaveD copy keeps the calls). The
+`opt_common_subs`/`opt_propagation` pragmas around `UpdateQUAD2` are the ones
+the autosaveD copy needs. All 13 functions are word-exact; the eight methods no
+other movieD code calls are kept with `force_active`, and all 18 hashes pass.
+
 ## Enemy gadget complete C++ unit (2026-10-07)
 
 Positive e_gadget.cpp and header metadata, GameCube constructor/field accesses

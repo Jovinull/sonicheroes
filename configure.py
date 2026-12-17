@@ -15001,6 +15001,11 @@ config.libs = [
             ),
             Object(
                 Matching,
+                "movieD/adv_menu.cpp",
+                extra_cflags=["-inline auto,deferred", "-opt noschedule,nopeephole"],
+            ),
+            Object(
+                Matching,
                 "movieD/cri/sud.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on"],
             ),
