@@ -1695,7 +1695,20 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
-## CRI Sofdec library unit (movieD)
+## CRI Sofdec file header unit (movieD)
+
+`src/movieD/cri/sfhds.c` owns movieD `.text 0x35B60--0x36D60` and the static
+SFH work area in `.bss 0x7B18--0x7D20`. It finds the Sofdec header in the
+first private stream 2 packet, keeps a copy in the handle, and decodes it
+through the SFH library into the handle's header record. The PS2 build carries
+the same 26 unmangled function names in this order and relocations that name
+the SFH callees; the PS2 build calls `sfhds_CallN`, `sfhds_CallS` and
+`sfhds_AnlyUsedStmid` where this build inlines them. It is C for the same
+reason as the other CRI Sofdec units. 25 of 26 functions match;
+`SFHDS_SetHdr` differs only in saved-register assignment, so the unit stays
+`NonMatching`.
+
+## CRI Sofdec SFLIB library unit (movieD)
 
 `src/movieD/cri/sflib.c` owns movieD `.text 0x36D60--0x374A4`, the version
 string in `.rodata 0xFE8--0x1040` and `.bss 0x7D20--0x7F50` (the handle size,
