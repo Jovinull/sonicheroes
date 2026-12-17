@@ -2,13 +2,14 @@
  * CRI Sofdec user-data output transfer module (SFUO) for movieD.
  *
  * SFD_tr_uo is the transfer interface the SFD transfer table points at for
- * user data. Create registers three user-data output channels with the
- * buffer module; reading and writing through the interface is an error.
- * The SFUO_*, sfuo_* and SFD_tr_uo names and the callee names are
+ * user data. SFD_SetSystemUsrSj and SFD_SetUsrSj set one user-data channel;
+ * SFUO_Create registers three channels with the buffer module; reading and
+ * writing through the interface is an error. The SFD_SetSystemUsrSj,
+ * SFD_SetUsrSj, SFUO_*, sfuo_* and SFD_tr_uo names and the callee names are
  * CORROBORATED by the PS2 build symbols and relocations. The handle layout is
  * a partial view: only the fields used here are named.
  *
- * Status: 21 of 22 functions match. In SFUO_Create, the copy of
+ * Status: 23 of 24 functions match. In SFUO_Create, the copy of
  * sfuo_InitInf inlined there swaps the saved registers that hold the
  * channel pointer and the buffer number (UNKNOWN source form).
  */
@@ -22,6 +23,13 @@
 
 /* SFLIB_SetErr code for an unsupported read or write request. */
 #define SFUO_ERR_NOTSUPPORTED 0xFF000601
+/* SFLIB_SetErr codes of SFD_SetSystemUsrSj and SFD_SetUsrSj. */
+#define SFUO_ERR_SETSYSUSRSJ_HN 0xFF000192 /* invalid handle */
+#define SFUO_ERR_SETUSRSJ_HN    0xFF000191 /* invalid handle */
+#define SFUO_ERR_NOBUF          0xFF000602 /* no user-data buffer */
+
+/* Buffer number meaning "no user-data buffer". */
+#define SFUO_NO_BUF 8
 
 /* User-data output channel (four words; field meaning UNKNOWN). */
 typedef struct SfuoCh {
@@ -68,8 +76,11 @@ void SFTRN_SetPrepFlg(SfdObj* sfd, s32 trno, s32 flg);
 s32 SFBUF_GetTermFlg(SfdObj* sfd, s32 bufno);
 s32 SFBUF_GetPrepFlg(SfdObj* sfd, s32 bufno);
 void SFBUF_SetUoch(SfdObj* sfd, s32 bufno, s32 ch, SfuoCh* uoch);
+s32 SFLIB_CheckHn(SfdObj* sfd);
 s32 SFLIB_SetErr(SfdObj* sfd, s32 code);
 
+s32 SFD_SetSystemUsrSj(SfdObj* sfd, s32 ch, s32 prm0, s32 prm2, s32 prm3);
+s32 SFD_SetUsrSj(SfdObj* sfd, s32 ch, s32 prm0, s32 prm1);
 s32 SFUO_Init(void);
 s32 SFUO_Finish(void);
 s32 SFUO_ExecServer(SfdObj* sfd);
@@ -109,6 +120,42 @@ const SfdTrIf SFD_tr_uo = {
 	SFUO_AddRead,
 	SFUO_Seek,
 };
+
+s32 SFD_SetSystemUsrSj(SfdObj* sfd, s32 ch, s32 prm0, s32 prm2, s32 prm3)
+{
+	SfuoInf* inf;
+	s32 bufno;
+
+	if (SFLIB_CheckHn(sfd) != 0) {
+		return SFLIB_SetErr(NULL, SFUO_ERR_SETSYSUSRSJ_HN);
+	}
+	bufno = sfd->uobufno;
+	inf   = sfd->uoinf;
+	if (bufno == SFUO_NO_BUF) {
+		return SFLIB_SetErr(sfd, SFUO_ERR_NOBUF);
+	}
+	sfuo_SetUoch(&inf->uoch[ch], prm0, 0, prm2, prm3);
+	SFBUF_SetUoch(sfd, bufno, ch, &inf->uoch[ch]);
+	return 0;
+}
+
+s32 SFD_SetUsrSj(SfdObj* sfd, s32 ch, s32 prm0, s32 prm1)
+{
+	SfuoInf* inf;
+	s32 bufno;
+
+	if (SFLIB_CheckHn(sfd) != 0) {
+		return SFLIB_SetErr(NULL, SFUO_ERR_SETUSRSJ_HN);
+	}
+	bufno = sfd->uobufno;
+	inf   = sfd->uoinf;
+	if (bufno == SFUO_NO_BUF) {
+		return SFLIB_SetErr(sfd, SFUO_ERR_NOBUF);
+	}
+	sfuo_SetUoch(&inf->uoch[ch], prm0, prm1, 0, 0);
+	SFBUF_SetUoch(sfd, bufno, ch, &inf->uoch[ch]);
+	return 0;
+}
 
 s32 SFUO_Init(void)
 {

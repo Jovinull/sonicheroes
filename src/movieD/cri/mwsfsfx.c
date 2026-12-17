@@ -36,7 +36,6 @@
  *   fn_17_E2D4 SFX_CnvFrmARGB8888  fn_17_AFFC SFX_CnvFrmYUV422
  *   fn_17_A7D8 SFX_CnvFrmY84C44    fn_17_BD80 SFX_CnvFrmARGB8888Mb
  *   fn_17_92F8 SFX_CnvFrmRGB888    fn_17_A4B4/fn_17_A464 SFX_CnvFrmZ16/32
- *   fn_17_4AF2C SFD_SetUsrSj
  * main.dol: fn_80221300 SJRBF_Create, fn_80221610 SJ_SearchTag.
  *
  * Status (objdiff): 74 of 76 functions are word-exact.
@@ -129,7 +128,7 @@ extern void fn_17_BD80(void* sfx, MwsfsfxFrmInf* frm, void* out);
 extern void fn_17_92F8(void* sfx, MwsfsfxFrmInf* frm, void* out);
 extern void fn_17_A4B4(void* sfx, MwsfsfxFrmInf* frm, void* out);
 extern void fn_17_A464(void* sfx, MwsfsfxFrmInf* frm, void* out);
-extern s32 fn_17_4AF2C(void* sfd, s32 id, CriStream* sj, s32 arg3);
+extern s32 SFD_SetUsrSj(void* sfd, s32 id, CriStream* sj, s32 arg3);
 
 extern void mwSfdDestroy(void* mwply);
 
@@ -622,7 +621,7 @@ s32 MWSFTAG_SetAinfSj(MwsfdHn mwply)
 	if (mwply->ainfsj == NULL) {
 		return 0;
 	}
-	ret = fn_17_4AF2C(mwply->sfd, MWSFD_USRSJ_AINF, mwply->ainfsj, 0);
+	ret = SFD_SetUsrSj(mwply->sfd, MWSFD_USRSJ_AINF, mwply->ainfsj, 0);
 	return (ret != 0) ? -1 : 0;
 }
 
@@ -747,7 +746,7 @@ s32 MWSFTAG_ClearUsrSj(MwsfdHn mwply)
 	if (mwply->ainfsj == NULL) {
 		return 0;
 	}
-	ret = fn_17_4AF2C(mwply->sfd, MWSFD_USRSJ_AINF, NULL, 0);
+	ret = SFD_SetUsrSj(mwply->sfd, MWSFD_USRSJ_AINF, NULL, 0);
 	return (ret != 0) ? -1 : 0;
 }
 
