@@ -60,6 +60,13 @@ movieD/cri/mpslib.c:
 	.rodata     start:0x00000A30 end:0x00000A68
 	.bss        start:0x00004E78 end:0x00004E88
 
+movieD/cri/mpvdel.c:
+	.text       start:0x00017230 end:0x000175CC
+
+movieD/cri/mpverr.c:
+	.text       start:0x000178B8 end:0x00017AE8
+	.bss        start:0x00004F28 end:0x00004F40
+
 movieD/cri/sfadxt.c:
 	.text       start:0x0002F120 end:0x00031248
 	.rodata     start:0x00000DF0 end:0x00000E58

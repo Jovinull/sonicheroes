@@ -520,27 +520,27 @@ extern const s32 SFTIM_prate[9];
 extern const u8 SFD_tr_ad_adxt[];
 
 /* GameCube MPEG video decoder (address names). */
-MPV fn_17_1AFDC(void);                                                /* create */
-s32 fn_17_1ABEC(MPV mpv);                                             /* destroy */
-s32 fn_17_17A20(MPV mpv, void (*fn)(void* obj, s32 code), void* obj); /* set error callback */
-s32 fn_17_1A9BC(MPV mpv, s32 id, s32 val);                            /* set condition */
-s32 fn_17_1A030(MPV mpv, CriChunk* ck, s32* hdsiz);                   /* decode headers */
-s32 fn_17_17B90(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);               /* decode a picture */
-s32 fn_17_17AE8(MPV mpv, SjObj* sj);                                  /* skip a picture */
-void fn_17_17F70(MPV mpv, s32* err, s32* errtype);                    /* get the error state */
+MPV fn_17_1AFDC(void);                                                   /* create */
+s32 fn_17_1ABEC(MPV mpv);                                                /* destroy */
+s32 MPV_SetErrFunc(MPV mpv, void (*fn)(void* obj, s32 code), void* obj); /* set error callback */
+s32 fn_17_1A9BC(MPV mpv, s32 id, s32 val);                               /* set condition */
+s32 fn_17_1A030(MPV mpv, CriChunk* ck, s32* hdsiz);                      /* decode headers */
+s32 fn_17_17B90(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);                  /* decode a picture */
+s32 fn_17_17AE8(MPV mpv, SjObj* sj);                                     /* skip a picture */
+void fn_17_17F70(MPV mpv, s32* err, s32* errtype);                       /* get the error state */
 void fn_17_1ACD4(MPV mpv, s32* a, s32* b);
 s32 fn_17_175CC(s8* addr, s32 size, s32 npix);                     /* is an empty B picture */
-s32 fn_17_1751C(u8* ptr);                                          /* delimiter kind at ptr */
+s32 MPV_CheckDelim(u8* ptr);                                       /* delimiter kind at ptr */
 s32 fn_17_1BAC8(s32 nhn, void* work);                              /* init */
 void fn_17_1B0E8(void);                                            /* finish */
 void fn_17_1A930(MPV mpv, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* set user data output */
 s32 fn_17_180AC(MPV mpv, s32* fps);                                /* get the frame rate */
 void fn_17_17FE4(MPV mpv, s32* bitrate, s32* unk, s32* vbvsiz);
-s32 fn_17_1A160(MPV mpv, SjObj* sj);          /* decode the headers of a stream */
-void fn_17_1A91C(MPV mpv, u8* buf, s32 size); /* set the user data buffer */
-void fn_17_1A8F8(MPV mpv, s32 id, s32* len);  /* get the user data length */
-s32 fn_17_1810C(MPV mpv, SfmpvPicAtr* atr);   /* get the picture attributes */
-u8* fn_17_1741C(u8* end, s32 len, s32 kind);  /* search a delimiter backwards */
+s32 fn_17_1A160(MPV mpv, SjObj* sj);              /* decode the headers of a stream */
+void fn_17_1A91C(MPV mpv, u8* buf, s32 size);     /* set the user data buffer */
+void fn_17_1A8F8(MPV mpv, s32 id, s32* len);      /* get the user data length */
+s32 fn_17_1810C(MPV mpv, SfmpvPicAtr* atr);       /* get the picture attributes */
+u8* MPV_BsearchDelim(u8* end, s32 len, s32 kind); /* search a delimiter backwards */
 
 s32 sfmpv_IsSkip(SfdObj* sfd, CriChunk* ck);
 s32 sfmpv_IsDefect(SfdObj* sfd, s32 ptype);
@@ -1066,7 +1066,7 @@ s32 sfmpv_GetActiveSize(SfdObj* sfd, s32* size, s32* kind)
 	if (dlmptr == NULL) {
 		return sfmpv_CheckViBufSiz(sfd);
 	}
-	switch (fn_17_1751C(dlmptr)) {
+	switch (MPV_CheckDelim(dlmptr)) {
 		case SFMPV_DLM_GOP:
 			if (dlm & SFMPV_DLM_SEQ) {
 				ptr = sfmpv_SearchDelim(&rinf, SFMPV_DLM_GOP, &n);
@@ -1124,7 +1124,7 @@ s32 sfmpv_NeedSafeDlmRefresh(SfmpvRingInf* rinf, s32 dlm, u8* ptr)
 	} else {
 		return 1;
 	}
-	switch (fn_17_1751C(buf)) {
+	switch (MPV_CheckDelim(buf)) {
 		case SFMPV_DLM_GOP:
 			if (dlm & SFMPV_DLM_SEQ) {
 				p = sfmpv_SearchDelim(rinf, SFMPV_DLM_GOP, &n);
@@ -1185,7 +1185,7 @@ u8* sfmpv_SearchDelim(SfmpvRingInf* rinf, s32 kind, s32* dlm)
 	*dlm = 0;
 	ptr  = MPV_SearchDelim((u8*)rinf->ck[0].addr, rinf->ck[0].size, kind);
 	if (ptr != NULL) {
-		*dlm = fn_17_1751C(ptr);
+		*dlm = MPV_CheckDelim(ptr);
 		return ptr;
 	}
 	if (rinf->ck[1].size == 0) {
@@ -1196,7 +1196,7 @@ u8* sfmpv_SearchDelim(SfmpvRingInf* rinf, s32 kind, s32* dlm)
 	memcpy(buf, (u8*)rinf->ck[0].addr + rinf->ck[0].size - n0, n0);
 	memcpy(buf + n0, rinf->ck[1].addr, n1);
 	for (p = buf, i = 0; i < n0 + n1 - 3; p++, i++) {
-		d = fn_17_1751C(p);
+		d = MPV_CheckDelim(p);
 		if (d & kind) {
 			*dlm = d;
 			return (u8*)rinf->ck[0].addr + rinf->ck[0].size - n0 + i;
@@ -1204,7 +1204,7 @@ u8* sfmpv_SearchDelim(SfmpvRingInf* rinf, s32 kind, s32* dlm)
 	}
 	ptr = MPV_SearchDelim((u8*)rinf->ck[1].addr, rinf->ck[1].size, kind);
 	if (ptr != NULL) {
-		*dlm = fn_17_1751C(ptr);
+		*dlm = MPV_CheckDelim(ptr);
 		return ptr;
 	}
 	return NULL;
@@ -1222,9 +1222,9 @@ u8* sfmpv_BsearchDelim(SfmpvRingInf* rinf, s32 kind, s32* dlm)
 
 	*dlm = 0;
 	if (rinf->ck[1].size != 0) {
-		ptr = fn_17_1741C((u8*)rinf->ck[1].addr + rinf->ck[1].size, rinf->ck[1].size, kind);
+		ptr = MPV_BsearchDelim((u8*)rinf->ck[1].addr + rinf->ck[1].size, rinf->ck[1].size, kind);
 		if (ptr != NULL) {
-			*dlm = fn_17_1751C(ptr);
+			*dlm = MPV_CheckDelim(ptr);
 			return ptr;
 		}
 		n0 = rinf->ck[0].size < 3 ? rinf->ck[0].size : 3;
@@ -1232,16 +1232,16 @@ u8* sfmpv_BsearchDelim(SfmpvRingInf* rinf, s32 kind, s32* dlm)
 		memcpy(buf, (u8*)rinf->ck[0].addr + rinf->ck[0].size - n0, n0);
 		memcpy(buf + n0, rinf->ck[1].addr, n1);
 		for (p = buf, i = 0; i < n0 + n1 - 3; p++, i++) {
-			d = fn_17_1751C(p);
+			d = MPV_CheckDelim(p);
 			if (d & kind) {
 				*dlm = d;
 				return (u8*)rinf->ck[0].addr + rinf->ck[0].size - n0 + i;
 			}
 		}
 	}
-	ptr = fn_17_1741C((u8*)rinf->ck[0].addr + rinf->ck[0].size, rinf->ck[0].size, kind);
+	ptr = MPV_BsearchDelim((u8*)rinf->ck[0].addr + rinf->ck[0].size, rinf->ck[0].size, kind);
 	if (ptr != NULL) {
-		*dlm = fn_17_1751C(ptr);
+		*dlm = MPV_CheckDelim(ptr);
 		return ptr;
 	}
 	return NULL;
@@ -1412,7 +1412,7 @@ void sfmpv_DiscardSec(SfdObj* sfd, CriStream* sj)
 
 	for (;;) {
 		sj->vtbl->read(sj, 1, 4, &ck);
-		if (ck.size != 4 || fn_17_1751C((u8*)ck.addr) != SFMPV_DLM_SEQEND) {
+		if (ck.size != 4 || MPV_CheckDelim((u8*)ck.addr) != SFMPV_DLM_SEQEND) {
 			break;
 		}
 		sj->vtbl->put(sj, 0, &ck);
@@ -2413,7 +2413,7 @@ s32 SFMPV_Create(SfdObj* sfd)
 	if (mpv == NULL) {
 		return SFLIB_SetErr(sfd, SFMPV_ERR_CREATE);
 	}
-	if (fn_17_17A20(mpv, sfmpv_ErrFn, sfd) != 0) {
+	if (MPV_SetErrFunc(mpv, sfmpv_ErrFn, sfd) != 0) {
 		fn_17_1ABEC(mpv);
 		return SFLIB_SetErr(sfd, SFMPV_ERR_ERRFN);
 	}
