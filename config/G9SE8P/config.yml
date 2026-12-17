@@ -237,6 +237,8 @@ modules:
     - sfset_SetCondAll
     - sfset_SetUsrCond
     - sfset_IsCondValid
+    - sfpl2_PauseExec
+    - sfpl2_TrPause
     - SFSET_GetTrHn
     - SFD_GetTmrInf
 - object: files/stage01D.rel

@@ -1695,6 +1695,18 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec pause and speed unit (movieD)
+
+`src/movieD/cri/sfpl2.c` owns movieD `.text 0x415E0--0x41BFC`: pause and
+resume (`SFD_Pause`, `SFD_GetPaStat`, `SFPL2_Pause` and the `sfpl2_*`
+helpers), standby start (`SFD_Standby`, `SFPL2_Standby`), playback speed and
+the audio and video channel setters. The PS2 build carries the same 10
+unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `SFTIM_Pause`, `SFTIM_SetSpeed`,
+`SFAOAP_SetSpeed`, `SFTRN_CallTrtTrif`, `SFSET_SetCond`). It is C for the same
+reason as the other CRI Sofdec units. All 10 functions match; the two helpers
+that are only inlined are kept through `force_active`.
+
 ## CRI Sofdec playback control unit (movieD)
 
 `src/movieD/cri/sfply.c` owns movieD `.text 0x41BFC--0x4581C`, the

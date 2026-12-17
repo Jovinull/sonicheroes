@@ -34,6 +34,9 @@ movieD/cri/sfxahn.c:
 	.text       start:0x0000E89C end:0x0000EAC0
 	.bss        start:0x00000588 end:0x00000630
 
+movieD/cri/sfpl2.c:
+	.text       start:0x000415E0 end:0x00041BFC
+
 movieD/cri/sfply.c:
 	.text       start:0x00041BFC end:0x0004581C
 	.rodata     start:0x00001160 end:0x000012F8
