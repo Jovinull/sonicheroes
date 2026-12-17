@@ -36,6 +36,7 @@ movieD/cri/sfxahn.c:
 
 movieD/cri/sfaoap.c:
 	.text       start:0x00031248 end:0x00031994
+	.rodata     start:0x00000E58 end:0x00000E90
 
 movieD/cri/sfbuf.c:
 	.text       start:0x00031994 end:0x0003417C

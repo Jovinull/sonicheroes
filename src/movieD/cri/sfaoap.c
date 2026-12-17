@@ -65,6 +65,24 @@ struct SfdObj {
 	SfaoapIf aoif; /* 0x28B8 */
 };
 
+/* Transfer module interface (see sfvom.c). */
+typedef struct SfdTrIf {
+	s32 (*init)(void);
+	s32 (*finish)(void);
+	s32 (*execserver)(SfdObj* sfd);
+	s32 (*create)(SfdObj* sfd);
+	s32 (*destroy)(SfdObj* sfd);
+	s32 (*standby)(SfdObj* sfd);
+	s32 (*start)(SfdObj* sfd);
+	s32 (*stop)(SfdObj* sfd);
+	s32 (*pause)(SfdObj* sfd, s32 sw);
+	s32 (*getwrite)(SfdObj* sfd, s32 arg1, s32 arg2);
+	s32 (*addwrite)(SfdObj* sfd, s32 arg1, s32 arg2);
+	s32 (*getread)(SfdObj* sfd, void** frm);
+	s32 (*addread)(SfdObj* sfd, void* frm);
+	s32 (*seek)(SfdObj* sfd);
+} SfdTrIf;
+
 s32 SFBUF_GetPrepFlg(SfdObj* sfd, s32 bufno);
 s32 SFLIB_CheckHn(SfdObj* sfd);
 s32 SFBUF_GetTermFlg(SfdObj* sfd, s32 bufno);
@@ -94,11 +112,29 @@ s32 SFAOAP_Standby(SfdObj* sfd);
 s32 SFAOAP_Start(SfdObj* sfd);
 s32 SFAOAP_Stop(SfdObj* sfd);
 s32 SFAOAP_Pause(SfdObj* sfd, s32 sw);
-void SFAOAP_GetWrite(SfdObj* sfd);
-void SFAOAP_AddWrite(SfdObj* sfd);
-void SFAOAP_GetRead(SfdObj* sfd);
-void SFAOAP_AddRead(SfdObj* sfd);
+s32 SFAOAP_GetWrite(SfdObj* sfd, s32 arg1, s32 arg2);
+s32 SFAOAP_AddWrite(SfdObj* sfd, s32 arg1, s32 arg2);
+s32 SFAOAP_GetRead(SfdObj* sfd, void** frm);
+s32 SFAOAP_AddRead(SfdObj* sfd, void* frm);
 s32 SFAOAP_Seek(SfdObj* sfd);
+
+/* Transfer module interface of the application audio output. */
+const SfdTrIf SFD_tr_ao_auto_p = {
+	SFAOAP_Init,
+	SFAOAP_Finish,
+	SFAOAP_ExecServer,
+	SFAOAP_Create,
+	SFAOAP_Destroy,
+	SFAOAP_Standby,
+	SFAOAP_Start,
+	SFAOAP_Stop,
+	SFAOAP_Pause,
+	SFAOAP_GetWrite,
+	SFAOAP_AddWrite,
+	SFAOAP_GetRead,
+	SFAOAP_AddRead,
+	SFAOAP_Seek,
+};
 
 void SFD_SetOutPan(SfdObj* sfd, s32 ch, s32 pan)
 {
@@ -280,24 +316,24 @@ s32 SFAOAP_Pause(SfdObj* sfd, s32 sw)
 	return ret;
 }
 
-void SFAOAP_GetWrite(SfdObj* sfd)
+s32 SFAOAP_GetWrite(SfdObj* sfd, s32 arg1, s32 arg2)
 {
-	SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
+	return SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
 }
 
-void SFAOAP_AddWrite(SfdObj* sfd)
+s32 SFAOAP_AddWrite(SfdObj* sfd, s32 arg1, s32 arg2)
 {
-	SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
+	return SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
 }
 
-void SFAOAP_GetRead(SfdObj* sfd)
+s32 SFAOAP_GetRead(SfdObj* sfd, void** frm)
 {
-	SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
+	return SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
 }
 
-void SFAOAP_AddRead(SfdObj* sfd)
+s32 SFAOAP_AddRead(SfdObj* sfd, void* frm)
 {
-	SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
+	return SFLIB_SetErr(sfd, SFAOAP_ERR_NOTSUP);
 }
 
 s32 SFAOAP_Seek(SfdObj* sfd)

@@ -1697,7 +1697,8 @@ build carries in the reverse order). The unit is `Matching`.
 
 ## CRI Sofdec application audio output unit (movieD)
 
-`src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x31994`: the handle
+`src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x31994` and the
+`SFD_tr_ao_auto_p` transfer table in `.rodata 0xE58--0xE90`: the handle
 output pan and volume entry points (`SFD_SetOutPan` and the others) and the
 audio output module that hands decoded audio to an application interface
 (`SFAOAP_*`). It forwards the playback controls to the audio transfer module
