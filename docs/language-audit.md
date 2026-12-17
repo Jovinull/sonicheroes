@@ -1766,6 +1766,35 @@ copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
 the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
 `sfmps_DecodeOneUnit` differs only in register assignment.
 
+## CRI MPEG system stream parser and memory copy units (movieD)
+
+Five units own the CRI MPS parser that `sfmps.c` drives and the `MEM_*` copy
+helpers that precede it, movieD `.text 0x11FE4--0x13DEC`:
+
+- `src/movieD/cri/mem.c` (`.text 0x11FE4--0x120E4`): the eight `MEM_Copy*`
+  wrappers around `memcpy`.
+- `src/movieD/cri/mpsdec.c` (`.text 0x120E4--0x13114`): `MPS_DecHd` and the
+  pack, system and packet header decoders, which read the header fields with
+  a 32-bit big-endian bit reader, and `MPS_SetPketLenField`.
+- `src/movieD/cri/mpsdel.c` (`.text 0x13114--0x13244`, `.data
+  0x236A8--0x236E0`): `MPS_CheckDelim`, which classifies a start code.
+- `src/movieD/cri/mpsget.c` (`.text 0x13244--0x13498`): the header getters.
+- `src/movieD/cri/mpslib.c` (`.text 0x13498--0x13DEC`, `.rodata
+  0xA30--0xA68`, `.bss 0x4E78--0x4E88`): the library work area, handle pool,
+  error callback and the `CRI MPS/GC Ver.1.669` version string.
+
+The PS2 build carries the same unmangled `MEM_*`, `MPS_*`, `MPSDEC_*`,
+`MPSDEL_*`, `MPSGET_*`, `MPSLIB_*`, `mpsdec_*` and `mpslib_*` function names
+in the reverse of the GameCube order (CORROBORATED); it has no data names, so
+`mpslib_libwork`, `mpslib_vstr` and `mpslib_hn` and the bit-reader macros are
+inferred. They are C for the same reason as the CRI Sofdec units (CRI C
+middleware with unmangled names). `mem.c`, `mpsdel.c` and `mpsget.c` match in
+full. `mpslib.c` matches 18 of 19 functions: `MPS_Init` lacks two dead
+branches that retail keeps after the inlined handle-pool loop. `mpsdec.c`
+matches 7 of 8 functions: `mpsdec_DecSysHd` differs only in register
+assignment, and the first two-bit read of `mpsdec_DecPackHd` uses constant
+shifts, which suggests per-width bit-reader macros (HYPOTHESIS).
+
 ## CRI Sofdec MPEG video transfer unit (movieD)
 
 `src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the
