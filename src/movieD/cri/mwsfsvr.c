@@ -159,13 +159,13 @@ void mwsfsvr_SyncStartSst(MwsfdHn mwply)
 		return;
 	}
 	mwPlySfdStart(mwply);
-	if (mwply->unk72 == 0) {
+	if (mwply->pausesw == 0) {
 		mwSfdPause(mwply, 0);
 	}
 	if (mwply->unk70 == 1 && SFD_SetConcatPlay(mwply->sfd) != 0) {
 		MWSFSVM_Error("E99072103 mwPlyStartXX: can't link stream");
 	}
-	if (mwply->unk72 == 0) {
+	if (mwply->pausesw == 0) {
 		MWSST_Pause(sst, 0);
 	}
 }
@@ -174,7 +174,7 @@ void mwsfsvr_StartSfd(MwsfdHn mwply)
 {
 	if (SFD_GetHnStat(mwply->sfd) == 3) {
 		mwPlySfdStart(mwply);
-		if (mwply->unk72 == 0) {
+		if (mwply->pausesw == 0) {
 			mwSfdPause(mwply, 0);
 		}
 		if (mwply->unk70 == 1 && SFD_SetConcatPlay(mwply->sfd) != 0) {

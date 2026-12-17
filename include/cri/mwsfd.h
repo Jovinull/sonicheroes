@@ -22,8 +22,18 @@ typedef struct MwsfdSst {
 	void* core;    /* 0x14 */
 } MwsfdSst;
 
+struct MwsfdObj;
+
+/* Handle interface table at offset 0. Only the slot used by the reconstructed
+ * units is named: mwPlyStartAfs calls it with the input SJ before it requests
+ * the AFS stream (name HYPOTHESIS). */
+typedef struct MwsfdIf {
+	void* unk0[15];                                    /* 0x00 */
+	void (*startsj)(struct MwsfdObj* mwply, void* sj); /* 0x3C */
+} MwsfdIf;
+
 typedef struct MwsfdObj {
-	s32 unk0;         /* 0x000 */
+	MwsfdIf* vtbl;    /* 0x000 */
 	s32 used;         /* 0x004 */
 	s32 stat;         /* 0x008 */
 	s32 sync;         /* 0x00C (compared with 1 by the sync-mode setters) */
@@ -41,12 +51,18 @@ typedef struct MwsfdObj {
 	u8 pad6C[0x4];    /* 0x06C */
 	s8 unk70;         /* 0x070 */
 	s8 unk71;         /* 0x071 */
-	s8 unk72;         /* 0x072 */
-	u8 pad73[0x35];   /* 0x073 */
+	s8 pausesw;       /* 0x072 (last mwSfdPause switch) */
+	u8 pad73[0x1];    /* 0x073 */
+	s32 unk74;        /* 0x074 */
+	u8 pad78[0x4];    /* 0x078 */
+	s32 unk7C;        /* 0x07C */
+	s32 unk80;        /* 0x080 */
+	s32 unk84;        /* 0x084 */
+	u8 pad88[0x20];   /* 0x088 */
 	void* sfx;        /* 0x0A8 */
 	u8 padAC[0x64];   /* 0x0AC */
 	char* fname;      /* 0x110 */
-	s32 unk114;       /* 0x114 */
+	s32 fnamelen;     /* 0x114 (capacity of fname) */
 	s32 reqstart;     /* 0x118 */
 	s32 unk11C;       /* 0x11C */
 	s32 unk120;       /* 0x120 */
@@ -55,7 +71,15 @@ typedef struct MwsfdObj {
 	void* sji;        /* 0x12C */
 	s32 unk130;       /* 0x130 */
 	s32 sjbufsize;    /* 0x134 */
-	u8 pad138[0xB4];  /* 0x138 */
+	u8 pad138[0x4];   /* 0x138 */
+	s32 unk13C;       /* 0x13C */
+	s32 unk140;       /* 0x140 */
+	s32 unk144;       /* 0x144 */
+	s32 unk148;       /* 0x148 */
+	CriStream* sjmem; /* 0x14C (memory SJ built by mwSfdStartMem) */
+	void* memaddr;    /* 0x150 */
+	s32 memlen;       /* 0x154 */
+	u8 pad158[0x94];  /* 0x158 */
 	MwsfdSst sst;     /* 0x1EC */
 	u8 pad204[0x24];  /* 0x204 */
 } MwsfdObj;
