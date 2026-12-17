@@ -1695,6 +1695,17 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec stream-header unit (movieD)
+
+`src/movieD/cri/sfh.c` owns movieD `.text 0x4C828--0x4FC4C`, `.rodata
+0x15D0--0x1628`, `.data 0x24388--0x243D0` and `.bss 0x1B820--0x1B838`: the
+`SFH_*` parser of the 0x800-byte SFD stream header and its helpers. It is C
+for the same reason as the other CRI Sofdec units (CRI C middleware; the PS2
+build carries the same 60 unmangled names in the reverse order). The unit
+stays `NonMatching`: 52 of 60 functions are word-exact, and the remaining
+differences (a 32-bit byte swap the compiler turns into `stwbrx`, and one
+reused load) are listed in the source.
+
 ## CRI utility units (movieD)
 
 `src/movieD/cri/utytime.c` (`.text 0x4FC4C--0x4FCD4`, `.rodata
