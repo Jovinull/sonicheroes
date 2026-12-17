@@ -1695,6 +1695,17 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec transfer manager unit (movieD)
+
+`src/movieD/cri/sftrn.c` owns movieD `.text 0x4A2AC--0x4ABD0`: the
+`SFTRN_*`/`sftrn_*` transfer manager, which initializes the transfer modules,
+connects the handle's transfers and buffers and dispatches calls through each
+module's interface. The PS2 build carries the same 23 unmangled function
+names in this order, and its relocations name the callees (`SFLIB_SetErr`,
+`SFSET_SetCond`). It is C for the same reason as the other CRI Sofdec units.
+All 23 functions match; the helpers that only appear inlined are kept by the
+movieD `force_active` list.
+
 ## CRI Sofdec user-data output transfer unit (movieD)
 
 `src/movieD/cri/sfuo.c` owns movieD `.text 0x4ABD0--0x4B0A0` and `.rodata

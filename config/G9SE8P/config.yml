@@ -223,6 +223,17 @@ modules:
     - sfvom_ChkPrepFlg
     - sfvom_IsPrepEnd
     - sfvom_OutputServer
+    - sftrn_CallTrEntry
+    - sftrn_InitTrData
+    - sftrn_BuildVideo
+    - sftrn_BuildAudio
+    - sftrn_BuildUsr
+    - sftrn_ConnTrnBuf0
+    - sftrn_ConnTrnBufV
+    - sftrn_ConnTrnBufA
+    - sftrn_ConnTrnBufU
+    - sftrn_ConnTrnBuf
+    - sftrn_ConnBufTrn
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt
