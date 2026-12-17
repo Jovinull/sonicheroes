@@ -34,6 +34,24 @@ movieD/cri/sfxahn.c:
 	.text       start:0x0000E89C end:0x0000EAC0
 	.bss        start:0x00000588 end:0x00000630
 
+movieD/cri/mem.c:
+	.text       start:0x00011FE4 end:0x000120E4
+
+movieD/cri/mpsdec.c:
+	.text       start:0x000120E4 end:0x00013114
+
+movieD/cri/mpsdel.c:
+	.text       start:0x00013114 end:0x00013244
+	.data       start:0x000236A8 end:0x000236E0
+
+movieD/cri/mpsget.c:
+	.text       start:0x00013244 end:0x00013498
+
+movieD/cri/mpslib.c:
+	.text       start:0x00013498 end:0x00013DEC
+	.rodata     start:0x00000A30 end:0x00000A68
+	.bss        start:0x00004E78 end:0x00004E88
+
 movieD/cri/sfadxt.c:
 	.text       start:0x0002F120 end:0x00031248
 	.rodata     start:0x00000DF0 end:0x00000E58
