@@ -1695,6 +1695,22 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec library unit (movieD)
+
+`src/movieD/cri/sflib.c` owns movieD `.text 0x36D60--0x374A4`, the version
+string in `.rodata 0xFE8--0x1040` and `.bss 0x7D20--0x7F50` (the handle size,
+the last checked handle, the version pointer and `SFLIB_libwork`). It holds
+library initialisation and shutdown (`SFD_Init`, `SFD_Finish`), handle
+validation (`SFLIB_CheckHn`), error recording and callbacks (`SFLIB_SetErr`,
+`SFD_SetErrFn`, `SFD_GetErrInf`) and the critical-section wrappers. The PS2
+build carries the same 22 unmangled function names in this order, the
+`sfd_hn_last`, `sflib_sizeof_sfdhn`, `SFLIB_libwork` and `SFLIB_version_str`
+objects, and relocations that name the callees. It is C for the same reason as
+the other CRI Sofdec units. All 22 functions match; helpers that are only
+inlined are kept through `force_active`. `SFD_Init` addresses the pooled
+`.bss` through the section symbol (mwcc data pooling), which the split retail
+object names `sflib_sizeof_sfdhn`.
+
 ## CRI Sofdec pause and speed unit (movieD)
 
 `src/movieD/cri/sfpl2.c` owns movieD `.text 0x415E0--0x41BFC`: pause and

@@ -239,6 +239,19 @@ modules:
     - sfset_IsCondValid
     - sfpl2_PauseExec
     - sfpl2_TrPause
+    - SFD_GetVersionStr
+    - sflib_InitLibWork
+    - sflib_InitResetPara
+    - sflib_InitErr
+    - sflib_SetErrSub
+    - sflib_SetErrFnSub
+    - SFD_GetErrInf
+    - sflib_InitBaseLib
+    - sflib_FinishBaseLib
+    - sflib_InitSub
+    - sflib_FinishSub
+    - sflib_InitCs
+    - sflib_FinishCs
     - SFSET_GetTrHn
     - SFD_GetTmrInf
 - object: files/stage01D.rel
