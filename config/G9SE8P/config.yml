@@ -183,6 +183,22 @@ modules:
     - mwsflib_InitLibWork
     - mwsflib_SetSvrFunc
     - mwsfd_siz_mwplyhn
+    - MWSFLSC_GetFlowLimit
+    - MWSFLSC_GetStat
+    - MWSFLSC_GetStmFname
+    - MWSFLSC_GetStmId
+    - MWSFLSC_GetStmRdSct
+    - MWSFLSC_GetStmStat
+    - mwPlyEntryAfs
+    - mwPlyEntryFname
+    - mwPlyGetNumSlFiles
+    - mwPlyGetSlFname
+    - mwPlyReleaseLp
+    - mwPlyReleaseSeamless
+    - mwPlySetSeamlessLp
+    - mwPlyStartAfsLp
+    - mwPlyStartFnameLp
+    - mwPlyStartSeamless
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt

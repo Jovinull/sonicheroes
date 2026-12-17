@@ -1630,7 +1630,17 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
-### CRI Sofdec audio-output unit (movieD)
+### CRI Sofdec seamless-loop unit (movieD)
+
+`src/movieD/cri/mwsflsc.c` owns movieD `.text 0x5163C--0x520A4`, `.rodata
+0x1808--0x1AF8` and `.bss 0x1B848--0x1B968`: seamless and loop playback
+through LSC (`mwPlyEntryFname`, `mwPlyStartSeamless`, `mwPlyStartFnameLp`,
+`mwPlyStartAfsLp`, `mwPlyLinkStm`) and the `MWSFLSC_*` wrappers. It is C for
+the same reason as the other CRI Sofdec units (CRI C middleware, unmangled
+names that the PS2 build carries in the reverse order). The unit is
+`Matching`.
+
+## CRI Sofdec audio-output unit (movieD)
 
 `src/movieD/cri/mwsfrna.c` owns movieD `.text 0x5157C--0x5160C`: the four
 `MWSFRNA_*` volume and pan wrappers around SFD. It is C for the same reason as
