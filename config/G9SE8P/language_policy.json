@@ -139,6 +139,8 @@
     "game/player/player_barrier.cpp",
     "game/skyfs_adx.c",
     "game/storyTable.cpp",
+    "movieD/movie_manager.cpp",
+    "movieD/movie_playsub.cpp",
     "rel/chao_ctor.cpp",
     "rel/e_capture_collision_stage11.cpp",
     "rel/e_eggmobile_stage11.cpp",

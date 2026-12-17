@@ -2545,6 +2545,36 @@ both policies and independent whole-object/control-flow/consumer reviews pass.
 No runtime or physical-hardware validation is claimed.
 
 
+## movieD game movie units (`movie_manager.cpp`, `movie_playsub.cpp`)
+
+`movieD/movie_manager.cpp` (`.text 0xB4-0x8E8`, `.rodata 0x0-0x8`) is the
+Sofdec wrapper class `MovieManager`, and `movieD/movie_playsub.cpp` (`.text
+0x8E8-0x29D0`, `.ctors`, `.rodata 0x8-0x80`, `.data 0x18-0x108`, `.bss
+0x10-0x60`) is the movie player task `MOVIE_PLAYSUB`, its module hooks and the
+static initializer. They replace the former `movie_play_register.cpp`, whose
+`__sinit` is now emitted by the player unit. The class and method names, and
+their order, come from the PS2 `MOVIE.BIN` symbols (CORROBORATED); the GameCube
+functions appear in the same order.
+
+The split into two units is VERIFIED by inlining: functions inside each group
+inline each other, but no `MovieManager` method is ever inlined into
+`MOVIE_PLAYSUB` code, although one unit with both classes inlines the manager
+destructor there. Both units need `-inline auto,deferred` with the definitions
+written in reverse emission order, like `game/storyTable.cpp`: retail inlines
+functions it emits later (`bekiUp` into `ExecMovie`, `startMovieType` and
+others into `DefaultPlay`), which non-deferred CodeWarrior cannot do for a
+later definition. Both also need `-opt noschedule,nopeephole` (retail's
+unscheduled epilogues), and the player unit needs `-pooldata off` (retail
+addresses each data object separately). With these flags all 13 + 23 functions,
+the owned `.data`, `.bss` and `.ctors`, and the manager `.rodata` are
+word-exact, and all 18 hashes pass. The player `.rodata` is four bytes shorter
+in the object because retail pads its last float; the linked REL is identical.
+
+Twenty methods that nothing in the module references are kept with
+`force_active`, as in the other REL units. Field names marked `unk` and the
+size of the fade colour object `lbl_17_bss_48` are HYPOTHESIS. The original
+source line order is not claimed.
+
 ## Enemy gadget complete C++ unit (2026-10-07)
 
 Positive e_gadget.cpp and header metadata, GameCube constructor/field accesses
