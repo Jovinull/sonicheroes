@@ -1695,6 +1695,19 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec time manager unit (movieD)
+
+`src/movieD/cri/sftim.c` owns movieD `.text 0x47CBC--0x4A2AC`, `.rodata
+0x12F8--0x1378` and `.bss 0x1B7F8--0x1B808`: the `SFTIM_*`/`sftim_*` time
+manager and the `SFD_*` time API of a Sofdec handle, the `SFTIM_prate`
+picture-rate table, the local `sftim_tc2time` time-code conversion table and
+the `sftim_*` start-sample variables. The PS2 build carries the same 63
+unmangled function names in this order and the data names, and its
+relocations name the callees (`SFLIB_LockCs`, `SFLIB_UnlockCs`,
+`SFSET_GetCond`, `UTY_CmpTime`, `UTY_MulDiv`). It is C for the same reason
+as the other CRI Sofdec units. The unit stays `NonMatching`: 48 of 63
+functions match; the source header lists the open differences.
+
 ## CRI Sofdec transfer manager unit (movieD)
 
 `src/movieD/cri/sftrn.c` owns movieD `.text 0x4A2AC--0x4ABD0`: the

@@ -40,7 +40,7 @@ extern void SFD_GetMvInf(void* sfd, s32* info);
 extern void SFD_GetCond(void* sfd, s32 id, s32* value);
 extern void fn_17_47A70(void* sfd, s32 id, s32 value);
 extern s32 SFD_GetHnStat(void* sfd);
-extern s32 fn_17_49574(void* sfd, s32* ncount, s32* tscale);
+extern s32 SFD_GetTime(void* sfd, s32* ncount, s32* tscale);
 extern s32 mwPlyGetNumSkipDisp(MwsfdHn mwply);
 extern void MWSFLSC_SetFlowLimit(MwsfdHn mwply, s32 limit);
 extern s32 MWSTM_GetReadFlg(void* stm);
@@ -370,7 +370,7 @@ void mwSfdGetTime(MwsfdHn mwply, s32* ncount, s32* tscale)
 		*tscale = 1;
 		return;
 	}
-	if (fn_17_49574(mwply->sfd, ncount, tscale) != 0) {
+	if (SFD_GetTime(mwply->sfd, ncount, tscale) != 0) {
 		MWSFLIB_SetErrCode(-0x135);
 		MWSFSVM_Error("E2006 mwSfdGetTime; can't get time");
 		*ncount = 0;
