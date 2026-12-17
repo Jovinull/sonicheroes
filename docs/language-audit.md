@@ -1744,6 +1744,28 @@ build carries the same 14 unmangled function names in this order and
 relocations that name the same callees. It is C for the same reason as the
 other CRI Sofdec units. All 14 functions match.
 
+## CRI Sofdec MPEG system demultiplexer unit (movieD)
+
+`src/movieD/cri/sfmps.c` owns movieD `.text 0x375C0--0x3A270`, the
+`SFD_tr_sd_mps` transfer table and the per-packet-type copy table in
+`.rodata 0x1078--0x10C0`, and the library work area in `.bss 0x7F50--0x9768`.
+It is the system-stream transfer module: it decodes MPEG pack, system and
+packet headers through the `MPS_*` parser, routes each packet to the audio,
+video, private-stream or user output ring buffers, handles end codes and
+concatenated playback, and records the stream headers that seeking replays.
+The PS2 build carries the same 58 unmangled function names in this order, the
+`sfmps_CopyPketFn` and `sfmps_libwork` object names, and relocations that name
+the same callees. `MPS_SetErrFn` takes the parser handle as its first argument
+(VERIFIED from the retail callee, which tests and stores through `r3`). It is
+C for the same reason as the other CRI Sofdec units. 51 of 58 functions match.
+`sfmps_ChkFatal` (and `SFMPS_Init`, which inlines it) keep an unfolded compare
+of two constants that no tested source form reproduces without
+`-opt nopropagation`, which degrades other functions of the unit; the inlined
+copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
+`sfmps_ProcPrep` and `sfmps_CopyPrvate` differ in register choice or in how
+the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
+`sfmps_DecodeOneUnit` differs only in register assignment.
+
 ## CRI Sofdec concatenated playback unit (movieD)
 
 `src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the

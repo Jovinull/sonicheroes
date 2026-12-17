@@ -67,6 +67,11 @@ movieD/cri/sfmem.c:
 	.text       start:0x000374A4 end:0x000375C0
 	.rodata     start:0x00001040 end:0x00001078
 
+movieD/cri/sfmps.c:
+	.text       start:0x000375C0 end:0x0003A270
+	.rodata     start:0x00001078 end:0x000010C0
+	.bss        start:0x00007F50 end:0x00009768
+
 movieD/cri/sfpl2.c:
 	.text       start:0x000415E0 end:0x00041BFC
 
