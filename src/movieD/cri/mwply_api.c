@@ -1,7 +1,7 @@
 #include "cri/mwsfd.h"
 
 /*
- * CRI Sofdec player API unit: .text 0x5980C--0x5ACFC (55 functions) and its
+ * CRI Sofdec player API unit: .text 0x59804--0x5ACFC (57 functions) and its
  * .rodata pool 0x2C40--0x3250. The file name is a placeholder; the original
  * one is UNKNOWN.
  *
@@ -597,3 +597,10 @@ void mwPlyDetachM2v(MwsfdHn mwply)
 		fn_17_40DB4(sfd);
 	}
 }
+
+/* Two empty functions end the unit (lowest GameCube addresses). The PS2 build
+ * has MWSFD_SetElementOutSjd and a non-empty body here; their GameCube names
+ * and signatures are UNKNOWN. */
+void fn_17_59808(void) { }
+
+void fn_17_59804(void) { }

@@ -73,7 +73,7 @@ movieD/cri/mwsfd_ply.c:
 	.rodata     start:0x000029A8 end:0x00002C40
 
 movieD/cri/mwply_api.c:
-	.text       start:0x0005980C end:0x0005ACFC
+	.text       start:0x00059804 end:0x0005ACFC
 	.rodata     start:0x00002C40 end:0x00003250
 
 movieD/cri/mwsfsvr.c:
