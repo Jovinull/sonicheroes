@@ -89,12 +89,28 @@ typedef MwsfdObj* MwsfdHn;
 /* Library work area returned by MWSFLIB_GetLibWorkPtr (fields as used). */
 typedef void (*MwsfdCbFn)(void* obj);
 
+/* Library initialization parameters (mwPlyInitSfdFx). Field names follow
+ * their use: vhz is the display rate (default 59.94 Hz) and disp_latency is
+ * reduced by two frames on entry. */
+typedef struct MwsfdInitPrm {
+	f32 vhz;          /* 0x0 */
+	s32 disp_cycle;   /* 0x4 */
+	s32 disp_latency; /* 0x8 */
+	s32 dec_svr;      /* 0xC */
+} MwsfdInitPrm;
+
 typedef struct MwsfdLibWork {
-	u8 pad0[0x10];    /* 0x00 */
+	u8 pad0[0x4];     /* 0x00 */
+	f32 vhz;          /* 0x04 */
+	s32 dispcycle;    /* 0x08 */
+	s32 latency;      /* 0x0C */
 	s32 decsvr;       /* 0x10 (dec-server mode from the init parameters) */
 	u8 pad14[0x10];   /* 0x14 */
 	s32 reqsvrbdr;    /* 0x24 */
-	u8 pad28[0x18];   /* 0x28 */
+	u8 pad28[0xC];    /* 0x28 */
+	s32 seekflg;      /* 0x34 */
+	s32 usepicusr;    /* 0x38 */
+	s32 pausebdr;     /* 0x3C */
 	MwsfdCbFn cbtop;  /* 0x40 */
 	void* cbtopobj;   /* 0x44 */
 	MwsfdCbFn cbend;  /* 0x48 */
@@ -102,7 +118,8 @@ typedef struct MwsfdLibWork {
 	u8 pad50[0x4];    /* 0x50 */
 	s32 svrflg;       /* 0x54 */
 	s32 vsyncflg;     /* 0x58 */
-	u8 pad5C[0xC];    /* 0x5C */
+	u8 pad5C[0x8];    /* 0x5C */
+	s32 errcode;      /* 0x64 */
 	MwsfdObj objs[8]; /* 0x68 */
 } MwsfdLibWork;
 
@@ -111,7 +128,7 @@ extern "C" {
 #endif
 
 MwsfdLibWork* MWSFLIB_GetLibWorkPtr(void);
-void MWSFLIB_SetErrCode(s32 code);
+s32 MWSFLIB_SetErrCode(s32 code);
 void MWSFSVM_Error(const char* fmt, ...);
 s32 MWSFSVM_TestAndSet(s32* flag);
 s32 MWSFSVM_LockSync(void);

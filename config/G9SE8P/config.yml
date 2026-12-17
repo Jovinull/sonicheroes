@@ -170,6 +170,19 @@ modules:
     - mwPlyGetAixWorkSize
     - mwPlyGetAdxWorkSize
     - mwPlyGetDolbyDigitalWorkSize
+    - MWSFLIB_GetSeekFlg
+    - MWSFLIB_SetSeekFlg
+    - MWSFD_GetErrMwplyHn
+    - mwPlySfdFinish
+    - mwPlySfdInit
+    - MWSFD_GetErrCode
+    - mwPlyResetSfdFx
+    - mwsflib_SetDefCond
+    - MWSFD_SetPauseBdr
+    - MWSFD_SetUsePicUsr
+    - mwsflib_InitLibWork
+    - mwsflib_SetSvrFunc
+    - mwsfd_siz_mwplyhn
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt

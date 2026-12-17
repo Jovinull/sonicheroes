@@ -35,7 +35,7 @@
 #define MWSFD_STAT_ERROR        4
 #define MWSFSVR_FORCE_BDR_RETRY 10
 
-extern s32 lbl_17_bss_1BAA4;     /* library initialized (1) */
+extern s32 mwsfd_init_flag;      /* library initialized (1); defined in mwsflib.c */
 extern s32 lbl_17_bss_1CD20;     /* vsync counter */
 extern s32 lbl_17_bss_1CD24;     /* vsync counter */
 extern MwsfdHn lbl_17_bss_1CD28; /* handle handed to the SFD server */
@@ -304,10 +304,10 @@ void mwSfdVsync(void)
 
 	lbl_17_bss_1CD20++;
 	lbl_17_bss_1CD24++;
-	if (lbl_17_bss_1BAA4 == 1) {
+	if (mwsfd_init_flag == 1) {
 		lib = MWSFLIB_GetLibWorkPtr();
 		if (MWSFSVM_TestAndSet(&lib->vsyncflg) != 0) {
-			if (lbl_17_bss_1BAA4 == 1) {
+			if (mwsfd_init_flag == 1) {
 				SFD_VbIn();
 			}
 			lib->vsyncflg = 0;
@@ -363,7 +363,7 @@ s32 MWSFSVR_DecodeServer(void* obj)
 	s32 i;
 	s32 ret;
 
-	if (lbl_17_bss_1BAA4 != 1) {
+	if (mwsfd_init_flag != 1) {
 		return 0;
 	}
 	lib = MWSFLIB_GetLibWorkPtr();
@@ -386,7 +386,7 @@ s32 MWSFSVR_DecodeServer(void* obj)
 
 s32 mwSfdExecSvrHndl(MwsfdHn mwply)
 {
-	if (lbl_17_bss_1BAA4 != 1) {
+	if (mwsfd_init_flag != 1) {
 		return 0;
 	}
 	if (mwply == NULL) {
