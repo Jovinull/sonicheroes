@@ -199,6 +199,15 @@ modules:
     - mwPlyStartAfsLp
     - mwPlyStartFnameLp
     - mwPlyStartSeamless
+    - MWSFSVM_DeleteVint
+    - MWSFSVM_EntryVfunc
+    - MWSFSVM_EntryVint
+    - MWSFSVM_LockRsc
+    - MWSFSVM_LockVar
+    - MWSFSVM_UnlockRsc
+    - MWSFSVM_UnlockVar
+    - mwPlyEntryErrFn
+    - mwl_callErrCb
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt

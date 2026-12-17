@@ -1630,7 +1630,15 @@ it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
-### CRI Sofdec seamless-loop unit (movieD)
+### CRI Sofdec server-manager unit (movieD)
+
+`src/movieD/cri/mwsfsvm.c` owns movieD `.text 0x520A4--0x52530` and `.bss
+0x1B968--0x1BA78`: the `MWSFSVM_*` wrappers around the ADX server manager in
+`main.dol`, `mwPlyEntryErrFn` and `mwl_callErrCb`. It is C for the same reason
+as the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
+build carries in the reverse order). The unit is `Matching`.
+
+## CRI Sofdec seamless-loop unit (movieD)
 
 `src/movieD/cri/mwsflsc.c` owns movieD `.text 0x5163C--0x520A4`, `.rodata
 0x1808--0x1AF8` and `.bss 0x1B848--0x1B968`: seamless and loop playback
