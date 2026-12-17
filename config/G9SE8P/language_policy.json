@@ -140,6 +140,7 @@
     "game/skyfs_adx.c",
     "game/storyTable.cpp",
     "movieD/adv_menu.cpp",
+    "movieD/adv_window.cpp",
     "movieD/moviePlaySub.cpp",
     "movieD/movie_manager.cpp",
     "rel/chao_ctor.cpp",

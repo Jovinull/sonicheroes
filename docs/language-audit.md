@@ -2590,6 +2590,34 @@ which only deferred inlining does (the autosaveD copy keeps the calls). The
 the autosaveD copy needs. All 13 functions are word-exact; the eight methods no
 other movieD code calls are kept with `force_active`, and all 18 hashes pass.
 
+## movieD `ADV_WINDOW` copy (`movieD/adv_window.cpp`)
+
+movieD `.text 0x54C8-0x87CC` (`.rodata 0xD8-0x390`, `.data 0x3A8-0x440`, `.bss
+0xA8-0xC8`) is the ADV message/selection window: the file-local `_GetButton`
+and the `ADV_WINDOW` methods in the PS2 order (names CORROBORATED by the PS2
+symbols, where the class is in the main executable). The bodies follow the
+autosaveD `adv_draw.cpp` + `adv_window.cpp` reconstruction, merged into one
+unit, plus three helpers that have no PS2 counterpart (`RenderQuad2HerfB`,
+`RenderQuad9` and `DispBack`; names HYPOTHESIS). `ADV_WINDOW` has a real
+virtual table: its base `TObject` is named in main.dol, unlike the base of
+`ADV_STAFFROLL`, so `include/movieD/adv_window.h` declares the polymorphic
+`TObject` used by the stage modules.
+
+The unit needs `-inline auto,deferred` with the definitions in reverse
+address order. Retail's aggregate templates sit in `.rodata` in reverse
+function order, while its float literals follow in forward first-use order,
+which is what deferred compilation of a reversed source produces. It also
+needs `#pragma inline_max_size(600)`. With the default limit `DispPoly` is
+not inlined into `DispBack` and `Disp`, and from about 640 `DispWindow` is
+inlined into `Disp`; retail does neither. That puts the source between
+those bounds (measured, not a claim about the original setting).
+`RenderQuad` is kept out of line with `auto_inline off`, as in
+`ADV_STAFFROLL`. 21 of 22 functions and all owned data are word-exact.
+`DispBack` (98.9%) places one constant load two instructions later than
+retail, so the unit stays `NonMatching`. An unreferenced zeroed 8-byte
+template in `.rodata` and 8 bytes of `.bss` are reproduced but UNKNOWN in
+purpose.
+
 ## Enemy gadget complete C++ unit (2026-10-07)
 
 Positive e_gadget.cpp and header metadata, GameCube constructor/field accesses
