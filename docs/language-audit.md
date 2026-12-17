@@ -1837,6 +1837,25 @@ keeps one return through a result variable; with a return per branch the
 configured compiler turns the last test into a branch-free select and
 inlines the function into the searches.
 
+## CRI MPV picture decoding and information units (movieD)
+
+`src/movieD/cri/mpvfrm.c` owns movieD `.text 0x17AE8--0x17F70`
+(`MPV_DecodeFrm`, `MPV_SkipFrm`, `MPVFRM_Init`, `MPV_DecodeFrmSj`,
+`MPV_SkipFrmSj`) and `src/movieD/cri/mpvinf.c` owns `.text 0x17F70--0x18188`
+(`MPV_GetPicAtr`, `MPV_GetBitRate`, `MPV_GetVbvBufSiz`, `MPV_GetLinkFlg`).
+The PS2 build carries the same unmangled names; each group appears there in
+the reverse of its GameCube order, while the two groups keep their relative
+order, so they are separate units (CORROBORATED). The error codes and the
+handle offsets are VERIFIED from the retail code; the `mpvinf` file name is
+inferred and the GameCube decoder core they call (`.text 0x18188--0x18A04`
+and others) has no PS2 counterpart and keeps its address names. They are C
+for the same reason as the CRI Sofdec units. `mpvinf.c` matches in full.
+`mpvfrm.c` stays NonMatching: `MPV_DecodeFrm` and `MPVFRM_Init` match, while
+`MPV_DecodeFrmSj`, `MPV_SkipFrm` and `MPV_SkipFrmSj` differ only in register
+assignment (retail gives the handle `r31`, ahead of the locals); declaration
+order, handle copies, loop forms, optimization levels and compiler versions
+1.1 to 2.7 did not reproduce it.
+
 ## CRI Sofdec MPEG video transfer unit (movieD)
 
 `src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the
