@@ -529,7 +529,7 @@ s32 MPV_DecodeFrmSj(MPV mpv, SjObj* sj, SfmpvMpvFrm* mfrm);              /* deco
 s32 MPV_SkipFrmSj(MPV mpv, SjObj* sj);                                   /* skip a picture */
 void MPV_GetLinkFlg(MPV mpv, s32* err, s32* errtype);                    /* get the error state */
 void fn_17_1ACD4(MPV mpv, s32* a, s32* b);
-s32 fn_17_175CC(s8* addr, s32 size, s32 npix);                     /* is an empty B picture */
+s32 MPV_IsEmptyBpic(s8* addr, s32 size, s32 npix);                 /* is an empty B picture */
 s32 MPV_CheckDelim(u8* ptr);                                       /* delimiter kind at ptr */
 s32 fn_17_1BAC8(s32 nhn, void* work);                              /* init */
 void fn_17_1B0E8(void);                                            /* finish */
@@ -2057,7 +2057,7 @@ s32 sfmpv_IsEmptyBpic(SfdObj* sfd, s32 ptype, CriChunk* ck)
 	if (SFSET_GetCond(sfd, SFMPV_COND_EMPTYB) != 0) {
 		return 0;
 	}
-	ret = fn_17_175CC(ck->addr, ck->size, sfd->mvinf.unk8 * sfd->mvinf.unkC);
+	ret = MPV_IsEmptyBpic(ck->addr, ck->size, sfd->mvinf.unk8 * sfd->mvinf.unkC);
 	if (ret != 0) {
 		sfd->nemptyb++;
 	}

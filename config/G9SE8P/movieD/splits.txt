@@ -63,6 +63,10 @@ movieD/cri/mpslib.c:
 movieD/cri/mpvdel.c:
 	.text       start:0x00017230 end:0x000175CC
 
+movieD/cri/mpvbpic.c:
+	.text       start:0x000175CC end:0x000178B8
+	.data       start:0x000236E0 end:0x00023728
+
 movieD/cri/mpverr.c:
 	.text       start:0x000178B8 end:0x00017AE8
 	.bss        start:0x00004F28 end:0x00004F40
