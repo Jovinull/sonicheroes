@@ -36,14 +36,14 @@
  */
 
 /* SFD library calls (movieD, address names). */
-extern void* SFD_Create(void* crepr, s32 arg);                   /* SFD_Create */
-extern s32 SFD_Destroy(void* sfd);                               /* SFD_Destroy */
-extern void fn_17_40F54(void* mpvprm, void** rfb, void** tab);   /* SFD_SetMpvParaTbl */
-extern void SFD_SetAdxtPara(void* adxtprm);                      /* SFD_SetAdxtPara */
-extern s32 SFD_GetTrHn(void* sfd, s32 type, void** hn);          /* SFD_GetTrHn */
-extern s32 SFD_SetSupplySj(void* sfd, void* supply);             /* SFD_SetSupplySj */
-extern void fn_17_40AFC(void* sfd, u8* buf, s32 nfrm, s32 size); /* SFD_SetPicUsrBuf */
-extern void SFD_SetCond(void* sfd, s32 id, s32 value);           /* SFD_SetCond */
+extern void* SFD_Create(void* crepr, s32 arg);                        /* SFD_Create */
+extern s32 SFD_Destroy(void* sfd);                                    /* SFD_Destroy */
+extern void SFD_SetMpvParaTbl(void* mpvprm, void** rfb, void** tab);  /* SFD_SetMpvParaTbl */
+extern void SFD_SetAdxtPara(void* adxtprm);                           /* SFD_SetAdxtPara */
+extern s32 SFD_GetTrHn(void* sfd, s32 type, void** hn);               /* SFD_GetTrHn */
+extern s32 SFD_SetSupplySj(void* sfd, void* supply);                  /* SFD_SetSupplySj */
+extern void SFD_SetPicUsrBuf(void* sfd, u8* buf, s32 nfrm, s32 size); /* SFD_SetPicUsrBuf */
+extern void SFD_SetCond(void* sfd, s32 id, s32 value);                /* SFD_SetCond */
 extern void SFD_SetMpvCond(void* sfd, s32 id, s32 value);
 extern s32 SFD_Stop(void* sfd);
 extern s32 SFD_SetErrFn(void* sfd, void (*fn)(MwsfdHn mwply, s32 code), void* obj);
@@ -105,7 +105,7 @@ typedef struct MwsfcreSfdPrm {
 	s32 ctrlsize;     /* 0x40 */
 } MwsfcreSfdPrm;
 
-/* MPEG video parameters (0x24 bytes, fn_17_40F54). */
+/* MPEG video parameters (0x24 bytes, SFD_SetMpvParaTbl). */
 typedef struct MwsfcreMpvPrm {
 	s32 cwidth;  /* 0x00 (chroma row bytes) */
 	s32 cheight; /* 0x04 */
@@ -630,7 +630,7 @@ void* mwsfcre_CreateSfd(MwsfdHn mwply, MwsfdCrePrm* cprm)
 	crepr.buffmt   = buffmt;
 	crepr.ctrlbuf  = ctrlbuf;
 	crepr.ctrlsize = MWSFCRE_CTRLBUF_SIZE;
-	fn_17_40F54(&mwsfcre_mpvprm, rfb, tab);
+	SFD_SetMpvParaTbl(&mwsfcre_mpvprm, rfb, tab);
 	switch (ftype) {
 		case 1:
 			SFD_SetAdxtPara(&mwsfcre_adxtprm);
@@ -688,7 +688,7 @@ void mwsfcre_AttachPicUsrBuf(MwsfdHn mwply)
 		return;
 	}
 	if (MWSFD_GetUsePicUsr() == 1) {
-		fn_17_40AFC(mwply->sfd, buf, nfrm + 3, size);
+		SFD_SetPicUsrBuf(mwply->sfd, buf, nfrm + 3, size);
 	}
 }
 

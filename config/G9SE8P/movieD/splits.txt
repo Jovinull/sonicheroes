@@ -72,6 +72,11 @@ movieD/cri/sfmps.c:
 	.rodata     start:0x00001078 end:0x000010C0
 	.bss        start:0x00007F50 end:0x00009768
 
+movieD/cri/sfmpv.c:
+	.text       start:0x0003A270 end:0x00041164
+	.rodata     start:0x000010C0 end:0x00001160
+	.bss        start:0x00009768 end:0x0001B7F8
+
 movieD/cri/sfmpvf.c:
 	.text       start:0x00041164 end:0x000415E0
 
