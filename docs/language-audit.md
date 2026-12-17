@@ -1695,6 +1695,20 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec playback control unit (movieD)
+
+`src/movieD/cri/sfply.c` owns movieD `.text 0x41BFC--0x4581C`, the
+`SFPLY_cond_dfl` table in `.rodata 0x1160--0x12F8` and the jump table of
+`sfply_ExecOne` in `.data 0x24368--0x24388`. It holds handle creation, start,
+stop and destruction, the per-handle server state machine and the library
+default conditions (`SFD_Create`, `SFD_Start`, `SFD_Stop`, `SFD_Destroy`,
+`SFD_ExecServer`, `SFPLY_*` and the `sfply_*` helpers). The PS2 build carries
+the same 63 unmangled names in this order, the 404-byte `SFPLY_cond_dfl`
+object, and relocations that name the callees. It is C for the same reason as
+the other CRI Sofdec units. The unit stays `NonMatching`: 54 of 63 functions
+match; the source header lists the open differences, which come from
+automatic inlining decisions.
+
 ## CRI Sofdec PTS queue unit (movieD)
 
 `src/movieD/cri/sfpts.c` owns movieD `.text 0x4581C--0x45DCC`: the

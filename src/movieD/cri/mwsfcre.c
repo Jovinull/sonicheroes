@@ -36,12 +36,12 @@
  */
 
 /* SFD library calls (movieD, address names). */
-extern void* fn_17_4308C(void* crepr, s32 arg);                  /* SFD_Create */
-extern s32 fn_17_42810(void* sfd);                               /* SFD_Destroy */
+extern void* SFD_Create(void* crepr, s32 arg);                   /* SFD_Create */
+extern s32 SFD_Destroy(void* sfd);                               /* SFD_Destroy */
 extern void fn_17_40F54(void* mpvprm, void** rfb, void** tab);   /* SFD_SetMpvParaTbl */
 extern void fn_17_30FF8(void* adxtprm);                          /* SFD_SetAdxtPara */
 extern s32 SFD_GetTrHn(void* sfd, s32 type, void** hn);          /* SFD_GetTrHn */
-extern s32 fn_17_41BFC(void* sfd, void* supply);                 /* SFD_SetSupplySj */
+extern s32 SFD_SetSupplySj(void* sfd, void* supply);             /* SFD_SetSupplySj */
 extern void fn_17_40AFC(void* sfd, u8* buf, s32 nfrm, s32 size); /* SFD_SetPicUsrBuf */
 extern void SFD_SetCond(void* sfd, s32 id, s32 value);           /* SFD_SetCond */
 extern void SFD_SetMpvCond(void* sfd, s32 id, s32 value);
@@ -131,7 +131,7 @@ typedef struct MwsfcreAdxtPrm {
 	s32 unk20;   /* 0x20 */
 } MwsfcreAdxtPrm;
 
-/* SJ supply description (fn_17_41BFC). */
+/* SJ supply description (SFD_SetSupplySj). */
 typedef struct MwsfcreSupply {
 	s32 type;      /* 0x00 (0 ring buffer, 1 memory, else the user's) */
 	CriStream* sj; /* 0x04 */
@@ -483,7 +483,7 @@ void MWSFCRE_SetSupplySj(MwsfdHn mwply)
 		supply.xsize = mwply->unk148;
 		supply.unk14 = 0;
 	}
-	if (fn_17_41BFC(sfd, &supply) != 0) {
+	if (SFD_SetSupplySj(sfd, &supply) != 0) {
 		MWSFLIB_SetErrCode(-0x138);
 		MWSFSVM_Error("E20010703B MWSFCRE_SetSupplySj: ");
 	}
@@ -636,7 +636,7 @@ void* mwsfcre_CreateSfd(MwsfdHn mwply, MwsfdCrePrm* cprm)
 			fn_17_30FF8(&mwsfcre_adxtprm);
 			break;
 	}
-	sfd = fn_17_4308C(&crepr, 0);
+	sfd = SFD_Create(&crepr, 0);
 	if (sfd == NULL) {
 		MWSFLIB_SetErrCode(-0x131);
 		MWSFSVM_Error("E20010703C mwPlyCreateSofdec: create error");
@@ -719,7 +719,7 @@ void mwPlyAttachPicUsrBuf(MwsfdHn mwply, u8* buf, s32 bufsize, s32 size)
 
 void MWSFCRE_DestroySfd(void* sfd)
 {
-	if (fn_17_42810(sfd) != 0) {
+	if (SFD_Destroy(sfd) != 0) {
 		MWSFLIB_SetErrCode(-0x132);
 		MWSFSVM_Error("E20010703E MWSFCRE_DestroySfd: ");
 	}
