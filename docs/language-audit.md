@@ -1872,7 +1872,7 @@ order, handle copies, loop forms, optimization levels and compiler versions
 
 ## CRI MPV header decoding unit (movieD)
 
-`src/movieD/cri/mpvhdec.c` owns movieD `.text 0x188B0--0x1A94C` and the
+`src/movieD/cri/mpvhdec.c` owns movieD `.text 0x18188--0x1A94C` and the
 decoder function tables and user data keywords in `.rodata 0xB30--0xC58`. It
 moves a stream joint to the next start code and decodes the sequence, GOP,
 picture, extension and user data headers in front of a picture: picture
@@ -1883,16 +1883,16 @@ carries the same unmangled names in the reverse of the GameCube order (its
 `MPVHDEC_Init` and `mpvhdec_RecoverSj` have no GameCube code) and the
 `MPV_DecodePicAtrSj` stream joint calls (CORROBORATED); the header layouts
 follow ISO/IEC 11172-2 and 13818-2 and the offsets and error codes are
-VERIFIED from the retail code. `fn_17_19818`, `fn_17_198BC` and
-`fn_17_198EC` are GameCube-only helpers, and the table and `MpvObj` member
-names are inferred. The functions before `0x188B0` are the GameCube decoder
-core, which has no PS2 counterpart. It is C for the same reason as the CRI
-Sofdec units. 11 of 19 functions match. The bit reader functions differ in
-register assignment, `MPV_DecodePicAtrSj` keeps an `and` with an all-ones
-mask after the start code search that this source does not reproduce (the
-configured compiler folds it; a separate inlined helper changed the inlining
-of the other headers) and `mpvhdec_DecSeqUdsc` and
-`mpvhdec_AnalyUd` differ in register assignment, so the unit stays
+VERIFIED from the retail code. The functions below `MPV_GoNextDelimSj`
+(`0x18188--0x188B0`) are defined after it, where the PS2 build places
+`mpvhdec_RecoverSj`: the search for the next start code of a mask that the
+picture and slice loops inline takes that name (HYPOTHESIS), and the slice
+loop, the slice header decoder and the lane move helper are GameCube-only
+and keep address names, as do `fn_17_19818`, `fn_17_198BC` and
+`fn_17_198EC`. The table and `MpvObj` member names are inferred. It is C for
+the same reason as the CRI Sofdec units. 13 of 23 functions match; the
+others differ in register assignment (mostly in the bit reader) and in the
+copies of `mpvhdec_RecoverSj` inlined into its callers, so the unit stays
 `NonMatching`.
 
 ## CRI MPV library management unit (movieD)

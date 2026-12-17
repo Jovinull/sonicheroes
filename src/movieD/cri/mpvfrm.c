@@ -23,8 +23,6 @@
 void fn_17_11974(void);
 void fn_17_15B5C(MPV mpv);
 void fn_17_15B7C(MPV mpv);
-s32 fn_17_183B0(CriStream* sj, s32 id, s32 len);
-s32 fn_17_18620(MPV mpv, CriStream* sj);
 void fn_17_2146C(void);
 void fn_17_21494(MPV mpv);
 void fn_17_21498(MPV mpv);

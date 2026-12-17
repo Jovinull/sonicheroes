@@ -151,11 +151,12 @@ typedef struct MpvObj {
 	MpvFn fn2B0;    /* 0x2B0 */
 	MpvFn fn2B4;    /* 0x2B4 */
 	s32 unk2B8;     /* 0x2B8 */
-	u8 unk2BC[0x2C0 - 0x2BC];
-	MpvMv fwd; /* 0x2C0 (forward motion vector parameters) */
+	s32 qscale;     /* 0x2BC (quantiser_scale of the slice) */
+	MpvMv fwd;      /* 0x2C0 (forward motion vector parameters) */
 	u8 unk2D0[0x2E4 - 0x2D0];
 	MpvMv bwd; /* 0x2E4 (backward motion vector parameters) */
-	u8 unk2F4[0x30C - 0x2F4];
+	u8 unk2F4[0x308 - 0x2F4];
+	s32 mbaddr; /* 0x308 (address of the macroblock before the slice) */
 	s32 lastmb; /* 0x30C (number of macroblocks minus one) */
 	u8 unk310[0x324 - 0x310];
 	u8* buf[6]; /* 0x324 */
@@ -224,6 +225,8 @@ s32 MPV_DecodePicAtrSj(MPV mpv, CriStream* sj);
 void MPV_GetPicUsr(MPV mpv, u8** buf, s32* len);
 void MPV_SetPicUsrBuf(MPV mpv, u8* buf, s32 siz);
 void MPV_SetUsrSj(MPV mpv, s32 sc, CriStream* sj, MpvUsrFn func, void* obj);
+s32 fn_17_183B0(CriStream* sj, s32 id, s32 len);
+s32 fn_17_18620(MPV mpv, CriStream* sj);
 s32 MPV_GetBitRate(MPV mpv, s32* bitrate);
 s32 MPV_GetVbvBufSiz(MPV mpv, s32* vbvsiz, s32* vbvdelay, s32* vbvocc);
 s32 MPV_GetLinkFlg(MPV mpv, s32* flg0, s32* flg1);

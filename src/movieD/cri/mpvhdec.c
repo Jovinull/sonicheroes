@@ -8,12 +8,16 @@
  * fit them and the user data, which is copied to the user data stream joints
  * and buffer of the handle. The MPV_*, MPVHDEC_* and mpvhdec_* names and
  * their order are CORROBORATED by the PS2 build symbols (the GameCube code
- * emits the functions in reverse order; the PS2 MPVHDEC_Init and
- * mpvhdec_RecoverSj have no GameCube code). fn_17_19818, fn_17_198BC and
- * fn_17_198EC are GameCube-only helpers that keep their address names, as do
- * the decoder core functions and tables used here. The header layouts follow
- * ISO/IEC 11172-2 and 13818-2; the offsets and error codes are VERIFIED from
- * the retail code.
+ * emits the functions in reverse order; the PS2 MPVHDEC_Init has no GameCube
+ * code, and the name of mpvhdec_RecoverSj, the start code search with a mask
+ * found where the PS2 build places that function, is a HYPOTHESIS). The
+ * slice decoding functions fn_17_18620, fn_17_18188 and fn_17_183B0 and the
+ * helpers fn_17_19818, fn_17_198BC and fn_17_198EC are GameCube-only and
+ * keep their address names, as do the decoder core functions and tables used
+ * here. The slice functions decode pictures, but are kept in this file
+ * because they share its bit reader and sit with its functions. Header
+ * layouts follow ISO/IEC 11172-2 and 13818-2; the offsets and error codes are
+ * VERIFIED from the retail code.
  */
 #include "types.h"
 #include "cri/mpv.h"
@@ -100,6 +104,28 @@
 		cur <<= (n);                                                                               \
 	}
 
+/* Same bit reader, started at the start code at sc. */
+#define MPVHDEC_BS_INIT_SC(sc)                                                                     \
+	p   = (u32*)((u32)(sc) & ~3);                                                                  \
+	pos = ((u32)(sc) - (u32)p) * 8;                                                                \
+	cur = *p++ << pos;                                                                             \
+	nxt = *p++;                                                                                    \
+	if (pos >= 32) {                                                                               \
+		pos -= 32;                                                                                 \
+		cur = nxt << pos;                                                                          \
+		nxt = *p++;                                                                                \
+	}
+
+#define MPVHDEC_BS_GET32(v)                                                                        \
+	if (pos != 0) {                                                                                \
+		v   = cur | (nxt >> (32 - pos));                                                           \
+		cur = nxt << pos;                                                                          \
+	} else {                                                                                       \
+		v   = cur;                                                                                 \
+		cur = nxt;                                                                                 \
+	}                                                                                              \
+	nxt = *p++
+
 /* Byte position of the bit reader. */
 #define MPVHDEC_BS_PTR() ((u8*)(p - 2) + ((pos + 7) >> 3))
 
@@ -142,13 +168,15 @@ void fn_17_213A8(void);
 void fn_17_21644(void);
 void fn_17_25ADC(void);
 void fn_17_29D0C(void);
+void fn_17_16888(MPV mpv);
+void fn_17_1689C(MpvMv* mv);
 s32 fn_17_2F104(MPV mpv, CriStream* sj);
 
 /* Default intra quantiser matrix and zigzag scan of the decoder core. */
 extern u8 lbl_17_bss_4E88[64];
 extern s8 lbl_17_bss_4EC8[64];
 
-/* Inverse DCT tables of the decoder core. */
+/* Decoder core tables selected by the IDCPREC user data (purpose inferred). */
 extern void* lbl_17_bss_69D4;
 extern void* lbl_17_bss_69D8;
 extern void* lbl_17_bss_69DC;
@@ -212,6 +240,10 @@ s32 mpvhdec_DecEscSj(MPV mpv, CriStream* sj);
 s32 mpvhdec_DecUdscSj(MPV mpv, CriStream* sj);
 s32 mpvhdec_AnalyUd(MPV mpv, u8* buf, s32 len);
 s32 mpvhdec_DecSeqUdsc(MPV mpv, u8* buf, s32 len);
+s32 fn_17_18620(MPV mpv, CriStream* sj);
+s32 mpvhdec_RecoverSj(MPV mpv, s32 mask, CriStream* sj);
+s32 fn_17_183B0(CriStream* sj, s32 id, s32 len);
+void fn_17_18188(MPV mpv, CriStream* sj);
 
 void MPV_SetUsrSj(MPV mpv, s32 sc, CriStream* sj, MpvUsrFn func, void* obj)
 {
@@ -243,7 +275,6 @@ void MPV_GetPicUsr(MPV mpv, u8** buf, s32* len)
 s32 MPV_DecodePicAtrSj(MPV mpv, CriStream* sj)
 {
 	CriChunk ck;
-	s32 skip;
 	s32 err;
 	s32 dlm;
 
@@ -257,35 +288,7 @@ s32 MPV_DecodePicAtrSj(MPV mpv, CriStream* sj)
 		return fn_17_2F104(mpv, sj);
 	}
 	for (;;) {
-		skip = mpv->cond[1];
-		if (mpv->unk12C0 != 0) {
-			mpv->unk12C0 = 0;
-			mpv->unk12C4++;
-			mpv->err.unkC++;
-			if (skip == 0) {
-				err = MPVHDEC_ERR_NODLM;
-				goto error;
-			}
-			mpv->err.unk10++;
-		}
-		if (skip == 0) {
-			err = MPVHDEC_ERR_NODLM;
-		} else {
-			err = MPVHDEC_ERR_SKIPDLM;
-		}
-		do {
-			dlm = MPV_GoNextDelimSj(sj);
-			if (dlm == 0) {
-				break;
-			}
-			if (dlm & MPVHDEC_DLM_ALL) {
-				err = 0;
-				break;
-			}
-			sj->vtbl->read(sj, 1, 4, &ck);
-			sj->vtbl->put(sj, 0, &ck);
-		} while (ck.size == 4);
-	error:
+		err = mpvhdec_RecoverSj(mpv, MPVHDEC_DLM_ALL, sj);
 		if (err != 0) {
 			return MPVERR_SetCode(mpv, err);
 		}
@@ -719,4 +722,110 @@ s32 MPV_GoNextDelimSj(CriStream* sj)
 		}
 	}
 	return dlm;
+}
+
+/* Decodes the slices of the current picture (GameCube only). */
+s32 fn_17_18620(MPV mpv, CriStream* sj)
+{
+	CriChunk ck;
+	s32 err;
+
+	mpv->unk12F4 = mpv->cond[7];
+	for (;;) {
+		err = mpvhdec_RecoverSj(mpv, MPVHDEC_DLM_ALL, sj);
+		if (err != 0) {
+			return MPVERR_SetCode(mpv, err);
+		}
+		sj->vtbl->read(sj, 1, 0x7FFFFFFF, &ck);
+		sj->vtbl->unget(sj, 1, &ck);
+		if (ck.size < 4 || !(MPV_CheckDelim((u8*)ck.addr) & MPV_DLM_SLICE)) {
+			break;
+		}
+		fn_17_18188(mpv, sj);
+	}
+	return 0;
+}
+
+/*
+ * Moves sj to the next start code of a kind in mask. The name follows the
+ * PS2 function at this place of the file (HYPOTHESIS).
+ */
+s32 mpvhdec_RecoverSj(MPV mpv, s32 mask, CriStream* sj)
+{
+	s32 skip;
+	s32 err;
+	s32 ret;
+	s32 dlm;
+
+	skip = mpv->cond[1];
+	if (mpv->unk12C0 != 0) {
+		mpv->unk12C0 = 0;
+		mpv->unk12C4++;
+		mpv->err.unkC++;
+		if (skip == 0) {
+			return MPVHDEC_ERR_NODLM;
+		}
+		mpv->err.unk10++;
+	}
+	ret = MPVHDEC_ERR_SKIPDLM;
+	if (skip == 0) {
+		ret = MPVHDEC_ERR_NODLM;
+	}
+	err = ret;
+	do {
+		dlm = MPV_GoNextDelimSj(sj);
+		if (dlm == 0) {
+			break;
+		}
+		if (dlm & mask) {
+			err = 0;
+			break;
+		}
+	} while (fn_17_183B0(sj, 1, 4) == 4);
+	return err;
+}
+
+/* Moves up to len bytes from lane id of sj to the other lane (GameCube only). */
+s32 fn_17_183B0(CriStream* sj, s32 id, s32 len)
+{
+	CriChunk ck;
+	s32 to;
+
+	to = (id == 0) ? 1 : 0;
+	sj->vtbl->read(sj, id, len, &ck);
+	sj->vtbl->put(sj, to, &ck);
+	return ck.size;
+}
+
+/* Decodes a slice header, then the slice (GameCube only). */
+void fn_17_18188(MPV mpv, CriStream* sj)
+{
+	CriChunk rest;
+	u32* p;
+	s32 pos;
+	u32 cur;
+	u32 nxt;
+	u32 v;
+
+	sj->vtbl->read(sj, 1, 0x7FFFFFFF, &mpv->ck);
+	MPVHDEC_BS_INIT_SC(mpv->ck.addr);
+	MPVHDEC_BS_GET32(v);
+	mpv->mbaddr = ((u8)v - 1) * mpv->atr.mbw - 1;
+	MPVHDEC_BS_GET(mpv->qscale, 5);
+	fn_17_1689C(&mpv->fwd);
+	fn_17_1689C(&mpv->bwd);
+	fn_17_16888(mpv);
+	/* extra_bit_slice and extra_information_slice */
+	for (;;) {
+		if ((cur >> 31) == 0) {
+			MPVHDEC_BS_SKIP(1);
+			break;
+		}
+		MPVHDEC_BS_SKIP(9);
+		if (mpv->ck.size <= MPVHDEC_BS_PTR() - (u8*)mpv->ck.addr) {
+			return;
+		}
+	}
+	MPVHDEC_BS_END(mpv, sj);
+	((void (*)(MPV, CriStream*))mpv->picfn)(mpv, sj);
 }
