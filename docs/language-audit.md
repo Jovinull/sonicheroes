@@ -1613,6 +1613,23 @@ depend on emission order keep the default CRI flags.
   the header writer, which is why `adxsje_output_header` is 0x13E8 bytes.
 
 
+### CRI Sofdec player API unit (movieD)
+
+`movieD/cri/mwply_api.c` (`.text` 0x5980C-0x5ACFC, `.rodata` 0x2C40-0x3250 of
+movieD) is the Sofdec player API: the `mwPly*`/`mwSfd*` entry points and the
+`MWSFD_*` handle accessors. It is a reviewed C boundary like the CRI ADX units
+above (plain C linkage, no PS2 source-file record) and uses `-inline deferred`
+for the same three reasons: its GameCube text order is the exact reverse of the
+PS2 order of the same 55 functions; its string pool follows the GameCube
+(emission) order, with the strings of inlined `mwPlyGetSfdHn` placed where the
+first caller is emitted; and the early API functions inline
+`MWSFD_IsEnableHndl` and `mwPlyGetSfdHn`, which come later in the PS2 order.
+With `-inline auto` the inlining and emission order are lost. The owned
+`.rodata` is byte-identical (retail adds seven bytes of alignment padding after
+it). The unit stays `NonMatching`: 52 of 55 functions are word-exact, and
+`mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
+(one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
+
 ### Complete matrix.cpp reconstruction (2026-10-06)
 
 A local PS2 `SLES_519.50` DWARF query with `stdump` identifies `matrix.cpp`

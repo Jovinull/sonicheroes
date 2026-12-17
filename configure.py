@@ -15026,6 +15026,11 @@ config.libs = [
                 "movieD/cri/sfxahn.c",
                 extra_cflags=["-str readonly", "-use_lmw_stmw on"],
             ),
+            Object(
+                NonMatching,
+                "movieD/cri/mwply_api.c",
+                extra_cflags=["-str readonly", "-use_lmw_stmw on", "-inline deferred"],
+            ),
         ],
     ),
     {
