@@ -386,7 +386,7 @@ MwsstMng* MWSST_GetMngPtr(void)
 
 MwsstIf* MWSST_GetIfTbl(void)
 {
-	return MWSST_GetMngPtr()->iftbl;
+	return mwsstmng.iftbl;
 }
 
 void MWSST_SetIfTbl(MwsstIf* iftbl)
