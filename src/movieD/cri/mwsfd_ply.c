@@ -206,7 +206,7 @@ void mwSfdStartMem(MwsfdHn mwply, void* addr, s32 len)
 		return;
 	}
 	mwSfdStopDec(mwply);
-	mwply->sjmem->vtbl->stop(mwply->sjmem);
+	mwply->sjmem->vtbl->destroy(mwply->sjmem);
 	mwply->sjmem   = fn_80220A04(addr, len);
 	mwply->sj128   = mwply->sjmem;
 	mwply->memaddr = addr;
@@ -275,7 +275,7 @@ void mwSfdPause(MwsfdHn mwply, s32 sw)
 	if (mwply->pausesw == 0 && sw == 0) {
 		return;
 	}
-	if (MWSFD_GetPauseBdr() == 1 && mwply->sync == 1) {
+	if (MWSFD_GetPauseBdr() == 1 && mwply->cprm.ftype == 1) {
 		if (SFD_GetCond(sfd, 6, &cond) == 0) {
 			if (cond == 1) {
 				mwlSfdSleepDecSvr(mwply);

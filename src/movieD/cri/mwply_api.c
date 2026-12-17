@@ -277,7 +277,7 @@ void mwPlySetAsync(MwsfdHn mwply, s32 sw)
 
 	if (sw == 0) {
 		fn_17_47A70(sfd, 0xF, 0);
-	} else if (mwply->sync == 1) {
+	} else if (mwply->cprm.ftype == 1) {
 		fn_17_47A70(sfd, 0xF, 2);
 	} else {
 		fn_17_47A70(sfd, 0xF, 1);
@@ -298,7 +298,7 @@ void mwPlySetSyncMode(MwsfdHn mwply, s32 mode)
 	} else if (mode == 1) {
 		fn_17_47A70(sfd, 0xF, 1);
 	} else if (mode == 2) {
-		if (mwply->sync == 1) {
+		if (mwply->cprm.ftype == 1) {
 			fn_17_47A70(sfd, 0xF, 2);
 		} else {
 			fn_17_47A70(sfd, 0xF, 1);
@@ -518,7 +518,7 @@ void mwPlyGetPlyInf(MwsfdHn mwply, s32* info)
 
 void mwPlySetReloadTime(MwsfdHn mwply, f32 time)
 {
-	s32 bytes = mwply->unk10 / 8 / 2048 * 2048;
+	s32 bytes = mwply->cprm.max_bps / 8 / 2048 * 2048;
 	s32 limit = (s32)((f32)bytes * time);
 
 	if (limit > MWSFD_GetInputSjBufSize(mwply)) {

@@ -58,11 +58,6 @@ typedef struct SfdYccPlane {
 	s16 unkE; /* 0xE */
 } SfdYccPlane;
 
-typedef struct MwsfdHdrInf {
-	u8 pad0[0x1C];
-	s32 totfrm; /* 0x1C */
-} MwsfdHdrInf;
-
 extern void* memset(void* dst, s32 c, u32 n);
 extern void* memcpy(void* dst, const void* src, u32 n);
 
@@ -146,7 +141,7 @@ void mwPlyGetCurFrm(MwsfdHn mwply, MwsfdFrmInf* frm)
 	sfd = mwPlyGetSfdHn(mwply);
 	SFD_GetFrm(sfd, &sfdfrm);
 	if (sfdfrm != NULL && mwply->frmsync == 0) {
-		maxskip = mwply->maxskip;
+		maxskip = mwply->cprm.nfrm_pool_wk;
 		for (i = 0; i < maxskip; i++) {
 			if (mwPlyIsNextFrmReady(mwply) != 1) {
 				break;
@@ -249,10 +244,10 @@ void mwsffrm_SetPicUsrInf(MwsfdHn mwply, SfdFrmInf* sfdfrm, MwsfdFrmInf* frm)
 	SfdPicUsr* picusr;
 	u8* dat;
 	s32 len;
-	u8* inner;
-	u8* bufptr;
+	MwsfdPicUsrBuf* inner;
+	MwsfdPicUsrBuf* bufptr;
 
-	inner  = mwply->innerpicusr;
+	inner  = &mwply->innerpicusr;
 	picusr = sfdfrm->picusr;
 	bufptr = mwply->picusrbufptr;
 	dat    = picusr->dat;

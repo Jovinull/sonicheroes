@@ -33,7 +33,7 @@ extern s32 SFD_Init(MwsfdInitSfdPara* para);
 extern s32 SFD_Finish(void);
 extern s32 SFD_SetErrFn(void* sfd, void (*fn)(MwsfdHn mwply, s32 code), void* obj);
 extern void* mwPlyGetSfdHn(MwsfdHn mwply);
-extern void mwSfdDestroy(MwsfdHn mwply);
+extern void mwSfdDestroy(void* mwply);
 extern void MWSFD_SetCond(MwsfdHn mwply, s32 id, s32 value);
 extern void MWSFSVR_SetMwsfdSvrFlg(s32 flg);
 extern s32 MWSFSVR_VsyncThrdProc(void);

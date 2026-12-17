@@ -73,14 +73,6 @@ typedef struct MwsfsfxFrmInf {
 	u8 pad7C[0xC];        /* 0x7C */
 } MwsfsfxFrmInf;
 
-/* Creation parameters as the handle embeds them at 0x0C: only the
- * composition mode is read here (HYPOTHESIS: layout of the embedding). */
-typedef struct MwsfdCrePrm {
-	s32 ftype;     /* 0x00 */
-	u8 pad4[0x1C]; /* 0x04 */
-	s32 compo;     /* 0x20 */
-} MwsfdCrePrm;
-
 /* File type of an MPEG-1 video elementary stream (mwsftag_IsPlayM1V). */
 #define MWSFD_FTYPE_M1V 2
 
@@ -139,7 +131,7 @@ extern void fn_17_A4B4(void* sfx, MwsfsfxFrmInf* frm, void* out);
 extern void fn_17_A464(void* sfx, MwsfsfxFrmInf* frm, void* out);
 extern s32 fn_17_4AF2C(void* sfd, s32 id, CriStream* sj, s32 arg3);
 
-extern void mwSfdDestroy(MwsfdHn mwply);
+extern void mwSfdDestroy(void* mwply);
 
 /* Defined below in source order; declared here for the earlier callers. */
 void mwsfsfx_CnvFrmInfToSfx(MwsfdHn mwply, MwsfdFrmInf* frm, MwsfsfxFrmInf* sfxfrm);
@@ -175,12 +167,12 @@ void MWSFSFX_Finish(void)
 	fn_17_E76C();
 }
 
-s32 MWSFSFX_CalcHnWorkSiz(void)
+s32 MWSFSFX_CalcHnWorkSiz(s32 width, s32 height)
 {
 	return 0x301F;
 }
 
-void* MWSFSFX_Create(void* work, s32 worksize)
+void* MWSFSFX_Create(void* work, s32 worksize, s32 width, s32 height)
 {
 	return fn_17_E4E4(work, worksize);
 }
@@ -586,12 +578,12 @@ u32 mwPlyFxGetOutZoffset(MwsfdHn mwply)
 
 s32 mwsftag_IsPlayM1V(MwsfdHn mwply)
 {
-	return (mwply->sync == MWSFD_FTYPE_M1V) ? 1 : 0;
+	return (mwply->cprm.ftype == MWSFD_FTYPE_M1V) ? 1 : 0;
 }
 
 s32 MWSFTAG_IsUseAinfSj(MwsfdCrePrm* cprm)
 {
-	if (cprm->compo == MWSFD_COMPO_AUTO || cprm->compo == MWSFD_COMPO_Z) {
+	if (cprm->compo_mode == MWSFD_COMPO_AUTO || cprm->compo_mode == MWSFD_COMPO_Z) {
 		return 1;
 	}
 	return 0;
@@ -601,7 +593,7 @@ CriStream* MWSFTAG_CreateAinfSj(MwsfdHn mwply)
 {
 	CriStream* sj;
 
-	if (MWSFTAG_IsUseAinfSj((MwsfdCrePrm*)&mwply->sync) == 0) {
+	if (MWSFTAG_IsUseAinfSj(&mwply->cprm) == 0) {
 		return NULL;
 	}
 	sj = fn_80221300(mwply->ainfbuf, mwply->ainfbufsize, 0);
@@ -616,7 +608,7 @@ CriStream* MWSFTAG_CreateAinfSj(MwsfdHn mwply)
 void MWSFTAG_DestroyAinfSj(MwsfdHn mwply)
 {
 	if (mwply->ainfsj != NULL) {
-		mwply->ainfsj->vtbl->stop(mwply->ainfsj);
+		mwply->ainfsj->vtbl->destroy(mwply->ainfsj);
 	}
 }
 

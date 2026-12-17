@@ -63,6 +63,12 @@ movieD/cri/mwsfsfx.c:
 	.text       start:0x000528D4 end:0x00054694
 	.rodata     start:0x00001AF8 end:0x000022B0
 
+movieD/cri/mwsfcre.c:
+	.text       start:0x00054694 end:0x00057E84
+	.rodata     start:0x000022B0 end:0x00002798
+	.data       start:0x000243D0 end:0x00024528
+	.bss        start:0x0001BA78 end:0x0001BAA0
+
 movieD/cri/mwsflib.c:
 	.text       start:0x00057E84 end:0x0005865C
 	.rodata     start:0x00002798 end:0x000029A8

@@ -17,7 +17,7 @@ typedef struct CriChunk {
 
 typedef struct CriStreamVtable {
 	u8 unknown00[0xc];
-	void (*stop)(CriStream* stream);
+	void (*destroy)(CriStream* stream);
 	u8 unknown10[4];
 	void (*reset)(CriStream* stream);
 	void (*read)(CriStream* stream, s32 which, s32 size, CriChunk* out);

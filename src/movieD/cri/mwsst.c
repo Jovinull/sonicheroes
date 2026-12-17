@@ -372,7 +372,7 @@ void MWSST_Destroy(MwsfdSst* sst)
 			MWSST_Stop((MwsfdSst*)core);
 			sst->used = 0;
 			MWSST_DestroyCoreHn(core);
-			sj->vtbl->stop(sj);
+			sj->vtbl->destroy(sj);
 			sst->core = NULL;
 			MWSST_Finish();
 		}

@@ -1631,6 +1631,18 @@ it). The unit stays `NonMatching`: 54 of 57 functions are word-exact, and
 `mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
 (one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
 
+### CRI Sofdec handle creation unit (movieD)
+
+`src/movieD/cri/mwsfcre.c` owns movieD `.text 0x54694--0x57E84`, `.rodata
+0x22B0--0x2798`, `.data 0x243D0--0x24528` and `.bss 0x1BA78--0x1BAA0`: handle
+creation and destruction (`mwPlyCreateSofdec`, `mwSfdDestroy`), the
+per-handle allocator (`MWSFD_Malloc`, `MWSFD_Free`), the work-size
+calculators and the handle interface table. It is C for the same reason as
+the other CRI Sofdec units (CRI C middleware; the PS2 build carries the same
+unmangled names in the reverse order). The unit stays `NonMatching`: 35 of 40
+functions are word-exact, and the remaining differences (an unfolded loop
+test and two inlining decisions) are listed in the source.
+
 ### CRI Sofdec SFX and tag unit (movieD)
 
 `src/movieD/cri/mwsfsfx.c` owns movieD `.text 0x528D4--0x54694` and `.rodata
