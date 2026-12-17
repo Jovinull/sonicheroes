@@ -78,7 +78,7 @@ movieD/cri/mpvinf.c:
 	.text       start:0x00017F70 end:0x00018188
 
 movieD/cri/mpvhdec.c:
-	.text       start:0x000188B0 end:0x0001A94C
+	.text       start:0x00018188 end:0x0001A94C
 	.rodata     start:0x00000B30 end:0x00000C58
 
 movieD/cri/mpvlib.c:
