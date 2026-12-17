@@ -1819,6 +1819,24 @@ matches 7 of 8 functions: `mpsdec_DecSysHd` differs only in register
 assignment, and the first two-bit read of `mpsdec_DecPackHd` uses constant
 shifts, which suggests per-width bit-reader macros (HYPOTHESIS).
 
+## CRI MPV start code and error units (movieD)
+
+`src/movieD/cri/mpvdel.c` owns movieD `.text 0x17230--0x175CC`: the MPEG
+video start code classifier and the forward, backward and copying start code
+searches (`MPV_CheckDelim`, `MPV_BsearchDelim`, `MPV_SearchDelim`,
+`MPV_CopyStm`). `src/movieD/cri/mpverr.c` owns `.text 0x178B8--0x17AE8` and
+the library error information in `.bss 0x4F28--0x4F40` (`MPVERR_*`,
+`MPV_SetErrFunc`, `MPV_GetErrInf`, `mpverr_SetCodeSub`). The PS2 build
+carries the same unmangled names in the reverse of the GameCube order
+(CORROBORATED); the error codes (`0xFF0302xx`) and the handle offsets are
+VERIFIED from the retail code, while the unit and data names are inferred.
+They are C for the same reason as the CRI Sofdec units. Both match in full;
+`MPV_CopyStm`, `MPV_GetErrInf` and `mpverr_SetCodeSub` have no caller in the
+module and are added to the movieD `force_active` list. `MPV_CheckDelim`
+keeps one return through a result variable; with a return per branch the
+configured compiler turns the last test into a branch-free select and
+inlines the function into the searches.
+
 ## CRI Sofdec MPEG video transfer unit (movieD)
 
 `src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the
