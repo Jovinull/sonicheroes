@@ -38,7 +38,7 @@ extern void SFD_GetWritePtr(void* sfd, s32* info);
 extern void SFD_GetPlyInf(void* sfd, s32* info);
 extern void SFD_GetMvInf(void* sfd, s32* info);
 extern void SFD_GetCond(void* sfd, s32 id, s32* value);
-extern void fn_17_47A70(void* sfd, s32 id, s32 value);
+extern void SFD_SetCond(void* sfd, s32 id, s32 value);
 extern s32 SFD_GetHnStat(void* sfd);
 extern s32 SFD_GetTime(void* sfd, s32* ncount, s32* tscale);
 extern s32 mwPlyGetNumSkipDisp(MwsfdHn mwply);
@@ -59,7 +59,7 @@ void mwPlySetAudioSw(MwsfdHn mwply, s32 sw)
 		MWSFSVM_Error("E1122617 mwPlySetAudioSw: handle is invalid.");
 		return;
 	}
-	fn_17_47A70(mwply->sfd, 6, sw);
+	SFD_SetCond(mwply->sfd, 6, sw);
 }
 
 void* mwPlyGetSfdHn(MwsfdHn mwply)
@@ -109,7 +109,7 @@ void mwPlySetBpicSkip(MwsfdHn mwply, s32 sw)
 		MWSFSVM_Error("E1122628: mwPlySetBpicSkip: handle is invalid.");
 		return;
 	}
-	fn_17_47A70(mwply->sfd, 4, sw != 1);
+	SFD_SetCond(mwply->sfd, 4, sw != 1);
 }
 
 void mwPlySetAudioCh(MwsfdHn mwply, s32 ch)
@@ -170,7 +170,7 @@ void MWSFD_GetMvInf(MwsfdHn mwply, s32* info)
 
 void MWSFD_SetCond(MwsfdHn mwply, s32 id, s32 value)
 {
-	fn_17_47A70(mwply != NULL ? mwply->sfd : NULL, id, value);
+	SFD_SetCond(mwply != NULL ? mwply->sfd : NULL, id, value);
 }
 
 void MWSFD_GetCond(MwsfdHn mwply, s32 id, s32* value)
@@ -211,7 +211,7 @@ void MWSFD_SetTrSct(MwsfdHn mwply, s32 nsct)
 
 void MWSFD_AdjustGetFrmTiming(MwsfdHn mwply, s32 sw)
 {
-	fn_17_47A70(mwply->sfd, 0x2C, sw);
+	SFD_SetCond(mwply->sfd, 0x2C, sw);
 }
 
 s32 MWSFD_IsEnableHndl(MwsfdHn mwply)
@@ -276,11 +276,11 @@ void mwPlySetAsync(MwsfdHn mwply, s32 sw)
 	void* sfd = mwply->sfd;
 
 	if (sw == 0) {
-		fn_17_47A70(sfd, 0xF, 0);
+		SFD_SetCond(sfd, 0xF, 0);
 	} else if (mwply->cprm.ftype == 1) {
-		fn_17_47A70(sfd, 0xF, 2);
+		SFD_SetCond(sfd, 0xF, 2);
 	} else {
-		fn_17_47A70(sfd, 0xF, 1);
+		SFD_SetCond(sfd, 0xF, 1);
 	}
 }
 
@@ -294,14 +294,14 @@ void mwPlySetSyncMode(MwsfdHn mwply, s32 mode)
 	}
 	sfd = mwply->sfd;
 	if (mode == 0) {
-		fn_17_47A70(sfd, 0xF, 0);
+		SFD_SetCond(sfd, 0xF, 0);
 	} else if (mode == 1) {
-		fn_17_47A70(sfd, 0xF, 1);
+		SFD_SetCond(sfd, 0xF, 1);
 	} else if (mode == 2) {
 		if (mwply->cprm.ftype == 1) {
-			fn_17_47A70(sfd, 0xF, 2);
+			SFD_SetCond(sfd, 0xF, 2);
 		} else {
-			fn_17_47A70(sfd, 0xF, 1);
+			SFD_SetCond(sfd, 0xF, 1);
 		}
 	}
 }
@@ -444,9 +444,9 @@ void mwPlySetNeverSkip(MwsfdHn mwply, s32 sw)
 	void* sfd = mwply->sfd;
 
 	if (sw == 1) {
-		fn_17_47A70(sfd, 0x27, 1);
+		SFD_SetCond(sfd, 0x27, 1);
 	} else {
-		fn_17_47A70(sfd, 0x27, 0);
+		SFD_SetCond(sfd, 0x27, 0);
 	}
 }
 
@@ -455,7 +455,7 @@ void mwPlyEntryDecExecCb(MwsfdHn mwply, s32 func)
 	void* sfd = mwply->sfd;
 
 	if (mwply != NULL) {
-		fn_17_47A70(sfd, 0x24, func);
+		SFD_SetCond(sfd, 0x24, func);
 	}
 }
 
@@ -464,7 +464,7 @@ void mwPlyEntryDecSkipCb(MwsfdHn mwply, s32 func)
 	void* sfd = mwply->sfd;
 
 	if (mwply != NULL) {
-		fn_17_47A70(sfd, 0x25, func);
+		SFD_SetCond(sfd, 0x25, func);
 	}
 }
 
@@ -486,7 +486,7 @@ void mwPlySetEmptyBpicSkip(MwsfdHn mwply, s32 sw)
 		MWSFSVM_Error("E1122627: mwPlySetEmptyBpicSkip: handle is invalid.");
 		return;
 	}
-	fn_17_47A70(mwPlyGetSfdHn(mwply), 7, sw != 1);
+	SFD_SetCond(mwPlyGetSfdHn(mwply), 7, sw != 1);
 }
 
 void* mwPlyGetInputSj(MwsfdHn mwply)

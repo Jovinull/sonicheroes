@@ -40,10 +40,10 @@ extern void* fn_17_4308C(void* crepr, s32 arg);                  /* SFD_Create *
 extern s32 fn_17_42810(void* sfd);                               /* SFD_Destroy */
 extern void fn_17_40F54(void* mpvprm, void** rfb, void** tab);   /* SFD_SetMpvParaTbl */
 extern void fn_17_30FF8(void* adxtprm);                          /* SFD_SetAdxtPara */
-extern s32 fn_17_4739C(void* sfd, s32 type, void** hn);          /* SFD_GetTrHn */
+extern s32 SFD_GetTrHn(void* sfd, s32 type, void** hn);          /* SFD_GetTrHn */
 extern s32 fn_17_41BFC(void* sfd, void* supply);                 /* SFD_SetSupplySj */
 extern void fn_17_40AFC(void* sfd, u8* buf, s32 nfrm, s32 size); /* SFD_SetPicUsrBuf */
-extern void fn_17_47A70(void* sfd, s32 id, s32 value);           /* SFD_SetCond */
+extern void SFD_SetCond(void* sfd, s32 id, s32 value);           /* SFD_SetCond */
 extern void SFD_SetMpvCond(void* sfd, s32 id, s32 value);
 extern s32 SFD_Stop(void* sfd);
 extern s32 SFD_SetErrFn(void* sfd, void (*fn)(MwsfdHn mwply, s32 code), void* obj);
@@ -732,19 +732,19 @@ void MWSFCRE_SetCondSfd(MwsfdHn mwply, MwsfdCrePrm* cprm, s32 dispcycle, s32 lat
 	s32 cond;
 
 	sfd = mwply->sfd;
-	fn_17_47A70(sfd, 8, 0);
-	fn_17_47A70(sfd, 1, 1);
-	fn_17_47A70(sfd, 0, 0);
-	fn_17_47A70(sfd, 0x17, 4);
+	SFD_SetCond(sfd, 8, 0);
+	SFD_SetCond(sfd, 1, 1);
+	SFD_SetCond(sfd, 0, 0);
+	SFD_SetCond(sfd, 0x17, 4);
 	x    = 0.5 + (f64)(dispcycle * latency * 1000);
 	cond = ((f64)(s32)x > x) ? (s32)x - 1 : (s32)x;
-	fn_17_47A70(sfd, 0x2D, cond);
-	fn_17_47A70(sfd, 0x2C, cond);
-	fn_17_47A70(sfd, 0x2A, cond);
-	fn_17_47A70(sfd, 0xF, 2);
-	fn_17_47A70(sfd, 0x33, 0);
-	fn_17_47A70(sfd, 0xE, 0);
-	fn_17_47A70(sfd, 0x1C, 0);
+	SFD_SetCond(sfd, 0x2D, cond);
+	SFD_SetCond(sfd, 0x2C, cond);
+	SFD_SetCond(sfd, 0x2A, cond);
+	SFD_SetCond(sfd, 0xF, 2);
+	SFD_SetCond(sfd, 0x33, 0);
+	SFD_SetCond(sfd, 0xE, 0);
+	SFD_SetCond(sfd, 0x1C, 0);
 	SFD_SetMpvCond(sfd, 5, 0);
 }
 
@@ -841,7 +841,7 @@ MwsfdHn mwPlyCreateSofdec(MwsfdCrePrm* cprm)
 	mwply->unk68      = 0;
 	mwply->stat       = 0;
 	mwply->unk50      = cprm->compo_mode;
-	if (fn_17_4739C(sfd, 3, &mwply->adxt) != 0) {
+	if (SFD_GetTrHn(sfd, 3, &mwply->adxt) != 0) {
 		mwply->adxt = NULL;
 	}
 	mwply->unk6C     = 1;

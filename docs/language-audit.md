@@ -1695,6 +1695,19 @@ names that the PS2 build carries in the reverse order). The unit is
 the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
 build carries in the reverse order). The unit is `Matching`.
 
+## CRI Sofdec settings unit (movieD)
+
+`src/movieD/cri/sfset.c` owns movieD `.text 0x472E0--0x47CBC`: the handle
+and library playback conditions (`SFD_SetCond`, `SFD_GetCond`,
+`SFSET_SetCond`, `SFSET_GetCond` and the `sfset_*` helpers) and the
+information queries of the SFD API (`SFD_GetSvrStat`, `SFD_GetHnStat`,
+`SFD_GetMvInf`, `SFD_GetPlyInf`, `SFD_GetTmrInf`, `SFD_GetTrHn`,
+`SFSET_GetTrHn`, `SFD_GetSofdecHeader`). The PS2 build carries the same 15
+unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `SFPLY_DecideSvrStat`, `SFTRN_IsSetup`).
+It is C for the same reason as the other CRI Sofdec units. All 15 functions
+match.
+
 ## CRI Sofdec time manager unit (movieD)
 
 `src/movieD/cri/sftim.c` owns movieD `.text 0x47CBC--0x4A2AC`, `.rodata

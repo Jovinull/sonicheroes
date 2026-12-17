@@ -234,6 +234,11 @@ modules:
     - sftrn_ConnTrnBufU
     - sftrn_ConnTrnBuf
     - sftrn_ConnBufTrn
+    - sfset_SetCondAll
+    - sfset_SetUsrCond
+    - sfset_IsCondValid
+    - SFSET_GetTrHn
+    - SFD_GetTmrInf
 - object: files/stage01D.rel
   hash: 7c61a97a347c714cd72bdf6cab204b0749e946f2
   symbols: config/G9SE8P/stage01D/symbols.txt
