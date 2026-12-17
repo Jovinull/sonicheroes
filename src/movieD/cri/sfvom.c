@@ -113,6 +113,7 @@ s32 SFVOM_ExecServer(SfdObj* sfd)
 	}
 	sfvom_ChkTermFlg(sfd);
 	sfvom_ChkPrepFlg(sfd);
+	sfvom_OutputServer(sfd);
 	return 0;
 }
 
