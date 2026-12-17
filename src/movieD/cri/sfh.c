@@ -148,16 +148,16 @@ static const char* sfh_sbver;
 static SfhObjInf sfh_objinf;
 static s32 sfh_initcnt;
 
-/* Unreferenced version strings; names inferred (not in the PS2 symbols). */
-const char sfh_version[]   = " SFH Version 1.14"
-                             "SFH_VER_DATE";
-const char sfh_copyright[] = "Copyright (c) 1999-2003 CRI-MW";
+/* Unreferenced version strings (PS2 local symbols ver_str and cpy_str). */
+static const char ver_str[] = " SFH Version 1.14"
+                              "SFH_VER_DATE";
+static const char cpy_str[] = "Copyright (c) 1999-2003 CRI-MW";
 
-static const char sfh_verstr[] = "\nCRI SFH/GC Ver.1.14 Build:May  9 2003 15:19:31\n";
+const char SFH_sbver_str[] = "\nCRI SFH/GC Ver.1.14 Build:May  9 2003 15:19:31\n";
 
 const char* SFH_GetSbverStr(void)
 {
-	return sfh_verstr;
+	return SFH_sbver_str;
 }
 
 s32 SFH_CheckStructSiz(s32 siz)
@@ -171,7 +171,7 @@ void SFH_Init(s32 nobj, SfhObj* objs)
 		return;
 	}
 	sfh_initcnt++;
-	sfh_sbver = sfh_verstr;
+	sfh_sbver = SFH_sbver_str;
 	initLibWork(nobj, objs);
 	initObjInf(&sfh_objinf, nobj, objs);
 }
