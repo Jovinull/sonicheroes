@@ -253,6 +253,8 @@
     "movieD/cri/utymem.c",
     "movieD/cri/utytime.c",
     "movieD/cri/utytmr.c",
+    "movieD/moviePlaySub.cpp",
+    "movieD/movie_manager.cpp",
     "rel/chao_ctor.cpp",
     "rel/e_capture_collision_stage11.cpp",
     "rel/e_eggmobile_stage11.cpp",

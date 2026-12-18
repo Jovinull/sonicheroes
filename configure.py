@@ -14992,8 +14992,13 @@ config.libs = [
             ),
             Object(
                 Matching,
-                "movieD/movie_play_register.cpp",
-                extra_cflags=["-opt noschedule,nopeephole"],
+                "movieD/movie_manager.cpp",
+                extra_cflags=["-inline auto,deferred", "-opt noschedule,nopeephole"],
+            ),
+            Object(
+                Matching,
+                "movieD/moviePlaySub.cpp",
+                extra_cflags=["-inline auto,deferred", "-opt noschedule,nopeephole", "-pooldata off"],
             ),
             Object(
                 Matching,

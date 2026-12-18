@@ -102,6 +102,26 @@ modules:
   symbols: config/G9SE8P/movieD/symbols.txt
   splits: config/G9SE8P/movieD/splits.txt
   force_active:
+    - StopDMA_for_PS2__12MovieManagerFv
+    - DispDebugInfo__12MovieManagerFv
+    - UsrLoadMvFrmFx__12MovieManagerFP11MwsfdFrmObj
+    - bekiUp__12MovieManagerFi
+    - StopMovie__12MovieManagerFv
+    - ReleaseMovie__12MovieManagerFv
+    - ap_mwply_err_func__12MovieManagerFPvPc
+    - IsDolby__13MOVIE_PLAYSUBCFv
+    - retryCover__13MOVIE_PLAYSUBFv
+    - Stop__13MOVIE_PLAYSUBFv
+    - Cansel__13MOVIE_PLAYSUBFv
+    - checkStartAdx__13MOVIE_PLAYSUBFv
+    - restartSmallMovie__13MOVIE_PLAYSUBFv
+    - getNextStaffrollMovie__13MOVIE_PLAYSUBFii
+    - startMovieType__13MOVIE_PLAYSUBF10MVBUF_TYPE
+    - selectLoop__13MOVIE_PLAYSUBFv
+    - _Draw2DSquare__13MOVIE_PLAYSUBFffffP8RwRasterP6RwRGBA
+    - Wait30FPS__13MOVIE_PLAYSUBFv
+    - End__13MOVIE_PLAYSUBFv
+    - __ct__13MOVIE_PLAYSUBFv
     - fn_17_87CC
     - fn_17_8838
     - fn_17_89B8
