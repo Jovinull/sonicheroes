@@ -36,15 +36,15 @@ void fn_801A16A0(RwRaster* raster);                                 // RwRasterU
 void fn_801A491C(RwTexture* texture);                               // RwTextureDestroy
 void fn_801A173C(RwRaster* raster);                                 // RwRasterDestroy
 
-// movieD CRI units (their CRI names in comments).
-s32 fn_17_510C0(MwsfdHn hn, MwsfdFrmObj* frm);           // mwPlyGetCurFrm
-void fn_17_504E8(MwsfdHn hn);                            // mwPlyRelCurFrm
-void fn_17_537E8(MwsfdHn hn, s32 width, s32 height);     // mwPlyFxSetOutBufSize
-void fn_17_53DE4(MwsfdHn hn, MwsfdFrmObj* frm, u8* out); // mwPlyFxCnvFrmARGB8888
-s32 fn_17_57910(MwsfdCrePrm* cprm);                      // mwPlyCalcWorkCprmSfd
-MwsfdHn fn_17_551D0(MwsfdCrePrm* cprm);                  // mwPlyCreateSofdec
-void fn_17_58118(void);                                  // mwPlyFinishSfdFx
-void fn_17_58384(MwsfdInitPrm* iprm);                    // mwPlyInitSfdFx
+// movieD CRI Sofdec API.
+s32 mwPlyGetCurFrm(MwsfdHn hn, MwsfdFrmObj* frm);
+void mwPlyRelCurFrm(MwsfdHn hn);
+void mwPlyFxSetOutBufSize(MwsfdHn hn, s32 width, s32 height);
+void mwPlyFxCnvFrmARGB8888(MwsfdHn hn, MwsfdFrmObj* frm, u8* out);
+s32 mwPlyCalcWorkCprmSfd(MwsfdCrePrm* cprm);
+MwsfdHn mwPlyCreateSofdec(MwsfdCrePrm* cprm);
+void mwPlyFinishSfdFx(void);
+void mwPlyInitSfdFx(MwsfdInitPrm* iprm);
 }
 
 #define RwMalloc(size) (lbl_8042C9A4->rwmalloc(size))
@@ -100,7 +100,7 @@ int MovieManager::EntryMovie(char* fname, int sound)
 	iprm->disp_cycle   = 1;
 	iprm->disp_latency = 1;
 	iprm->dec_svr      = 0;
-	fn_17_58384(iprm);
+	mwPlyInitSfdFx(iprm);
 
 	if (sound != 0 && MODESWITCH_GET(0x12) == 2) {
 		mSound2 = 1;
@@ -112,7 +112,7 @@ int MovieManager::EntryMovie(char* fname, int sound)
 
 int MovieManager::ReleaseMovie()
 {
-	fn_17_58118();
+	mwPlyFinishSfdFx();
 	return 1;
 }
 
@@ -137,7 +137,7 @@ int MovieManager::StartMovie(MovieCPRMInfo* info, int sound)
 		cprm->nfrm_pool_wk = 3;
 	}
 	cprm->max_stm = 1;
-	cprm->wksize  = fn_17_57910(cprm);
+	cprm->wksize  = mwPlyCalcWorkCprmSfd(cprm);
 	cprm->work    = RwMalloc(cprm->wksize);
 	if (cprm->work == NULL) {
 		while (TRUE) {
@@ -145,7 +145,7 @@ int MovieManager::StartMovie(MovieCPRMInfo* info, int sound)
 	}
 	mInfo.work = cprm->work;
 
-	MwsfdHn hn = fn_17_551D0(cprm);
+	MwsfdHn hn = mwPlyCreateSofdec(cprm);
 	if (hn == NULL) {
 		RwFree(mInfo.work);
 		while (TRUE) {
@@ -186,11 +186,11 @@ int MovieManager::ExecMovie()
 {
 	MwsfdFrmObj frm;
 
-	fn_17_510C0(mInfo.hn, &frm);
+	mwPlyGetCurFrm(mInfo.hn, &frm);
 	if (frm.bufadr != NULL) {
 		UsrLoadMvFrmFx(&frm);
 		mInfo.frm = frm;
-		fn_17_504E8(mInfo.hn);
+		mwPlyRelCurFrm(mInfo.hn);
 	}
 
 	s32 stat = mInfo.hn->vtbl->GetStat(mInfo.hn);
@@ -225,8 +225,8 @@ void MovieManager::UsrLoadMvFrmFx(MwsfdFrmObj* frm)
 	}
 
 	u8* out = fn_801A1AC8(mRaster, 0, 9);
-	fn_17_537E8(mInfo.hn, mInfo.cprm.max_width, mInfo.cprm.max_height);
-	fn_17_53DE4(mInfo.hn, frm, out);
+	mwPlyFxSetOutBufSize(mInfo.hn, mInfo.cprm.max_width, mInfo.cprm.max_height);
+	mwPlyFxCnvFrmARGB8888(mInfo.hn, frm, out);
 	fn_801A16A0(mRaster);
 }
 
