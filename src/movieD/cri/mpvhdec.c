@@ -653,23 +653,23 @@ s32 mpvhdec_DecSeqUdsc(MPV mpv, u8* buf, s32 len)
 		}
 	}
 	if (mpv->unk12E4 == 0) {
-		mpv->unk12E8 = fn_17_25ADC;
-		mpv->unk12F8 = lbl_17_bss_69E0;
-		mpv->unk12FC = lbl_17_bss_69DC;
+		mpv->intrafn = fn_17_25ADC;
+		mpv->dctbl_y = lbl_17_bss_69E0;
+		mpv->dctbl_c = lbl_17_bss_69DC;
 	} else {
-		mpv->unk12E8 = fn_17_29D0C;
-		mpv->unk12F8 = lbl_17_bss_69D8;
-		mpv->unk12FC = lbl_17_bss_69D4;
+		mpv->intrafn = fn_17_29D0C;
+		mpv->dctbl_y = lbl_17_bss_69D8;
+		mpv->dctbl_c = lbl_17_bss_69D4;
 	}
 	if (mpv->unk12D8 == MPVHDEC_STC_OFF) {
 		ret = -1;
 	} else {
 		if (mpv->unk12E4 == 0) {
-			mpv->unk12E8 = fn_17_25ADC;
+			mpv->intrafn = fn_17_25ADC;
 		} else {
-			mpv->unk12E8 = fn_17_29D0C;
+			mpv->intrafn = fn_17_29D0C;
 		}
-		mpv->unk12EC = fn_17_21644;
+		mpv->interfn = fn_17_21644;
 	}
 	return ret;
 }
@@ -730,7 +730,7 @@ s32 fn_17_18620(MPV mpv, CriStream* sj)
 	CriChunk ck;
 	s32 err;
 
-	mpv->unk12F4 = mpv->cond[7];
+	mpv->mbcnt = mpv->cond[7];
 	for (;;) {
 		err = mpvhdec_RecoverSj(mpv, MPVHDEC_DLM_ALL, sj);
 		if (err != 0) {

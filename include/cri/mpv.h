@@ -90,19 +90,82 @@ typedef struct MpvUsrSj {
 	void* obj;     /* 0x8 */
 } MpvUsrSj;
 
-/* Motion vector parameters of one direction. */
+/* Motion vector parameters and state of one direction. */
 typedef struct MpvMv {
-	s32 fullpel; /* 0x0 (full_pel_*_vector) */
-	s32 rsize;   /* 0x4 (*_f_code minus one) */
-	s32 shift;   /* 0x8 (27 - rsize) */
-	s32 f;       /* 0xC (1 << rsize) */
+	s32 fullpel; /* 0x00 (full_pel_*_vector) */
+	s32 rsize;   /* 0x04 (*_f_code minus one) */
+	s32 shift;   /* 0x08 (27 - rsize) */
+	s32 f;       /* 0x0C (1 << rsize) */
+	s32 predx;   /* 0x10 (motion vector predictors) */
+	s32 predy;   /* 0x14 */
+	s32 x;       /* 0x18 (motion vector of the macroblock, half pels) */
+	s32 y;       /* 0x1C */
+	s32 unk20;   /* 0x20 */
 } MpvMv;
 
+/* Bit reader of the slice data: the current and next stream words, the
+   bit position in the current word and the following word. */
+typedef struct MpvBs {
+	u32 cur;  /* 0x0 */
+	u32 nxt;  /* 0x4 */
+	s32 pos;  /* 0x8 */
+	u32* ptr; /* 0xC */
+} MpvBs;
+
+/* Parameters of the coefficient decoder of one block. */
+typedef struct MpvBlk {
+	u8 unk0[0x1C];
+	s32* coef;    /* 0x1C (coefficients of the block) */
+	u8* qmat;     /* 0x20 (quantiser matrix) */
+	s32 qscale;   /* 0x24 */
+	s32* dcpred;  /* 0x28 (DC predictor of the component, intra only) */
+	void* dctbl;  /* 0x2C (DC size table of the component, intra only) */
+	s32 nonintra; /* 0x30 */
+} MpvBlk;
+
+/* Pixel copy of the motion compensation functions. */
+typedef struct MpvMc {
+	u8 unk0[0x14];
+	u8* cpydst;   /* 0x14 (destination of fn_17_14898) */
+	u8* dst;      /* 0x18 */
+	s32 cpypitch; /* 0x1C (source pitch of fn_17_14898) */
+	s32 pitch;    /* 0x20 */
+	u8* src;      /* 0x24 */
+	u8* src2;     /* 0x28 (source of the second row or of the half pel) */
+} MpvMc;
+
+/* Sum of a prediction and the inverse DCT output of a macroblock. */
+typedef struct MpvAdd {
+	u8* clip;  /* 0x0 (clip table) */
+	s16* coef; /* 0x4 (inverse DCT output, 6 blocks) */
+	u8* dst;   /* 0x8 (first prediction and result, 0x180 bytes) */
+	u8* src;   /* 0xC (second prediction) */
+} MpvAdd;
+
+/* Destination of the six blocks of a macroblock. */
+typedef struct MpvBlkDst {
+	u8* ptr;   /* 0x0 */
+	s32 pitch; /* 0x4 */
+} MpvBlkDst;
+
+typedef struct MpvBlkTbl {
+	s32 unk0;         /* 0x00 (4, or -1 when cond[5] is 0) */
+	MpvBlkDst blk[6]; /* 0x04 */
+} MpvBlkTbl;
+
+/* Chroma and luma offsets of a macroblock in its picture. */
+typedef struct MpvMbPos {
+	s32 c; /* 0x0 */
+	s32 y; /* 0x4 */
+} MpvMbPos;
+
 typedef struct MpvDec {
-	u8 unk0[0x18];
+	s8 blkst[6]; /* 0x00 (coefficient decoder result of each block) */
+	u8 unk6[0x18 - 0x6];
 	s32 dctcnt0; /* 0x18 (first MPV_GetDctCnt output) */
 	s32 dctcnt1; /* 0x1C (second MPV_GetDctCnt output) */
-	u8 unk20[0x2C - 0x20];
+	u8 unk20[0x28 - 0x20];
+	s32 cbp;     /* 0x28 (coded block pattern, first block in bit 31) */
 	void* unk2C; /* 0x2C */
 	void* unk30; /* 0x30 */
 	u8 unk34[0x48 - 0x34];
@@ -115,17 +178,17 @@ typedef struct MpvDec {
  * from the retail accesses.
  */
 typedef struct MpvObj {
-	u8 unk0[0x10];
+	MpvBs bs;      /* 0x00 (slice data bit reader) */
 	void* tbl[12]; /* 0x10 (decoder tables and work areas) */
 	u8* clip;      /* 0x40 (clip table of the handle) */
-	u8 unk44[0x78 - 0x44];
-	MpvDec dec; /* 0x78 */
-	u8 unkC4[0x110 - 0xC4];
-	u8* unk110; /* 0x110 */
-	u8* unk114; /* 0x114 */
-	u8* unk118; /* 0x118 */
-	u8* unk11C; /* 0x11C */
-	u8 unk120[0x188 - 0x120];
+	MpvBlk blk;    /* 0x44 */
+	MpvDec dec;    /* 0x78 */
+	u8 unkC4[0xCC - 0xC4];
+	MpvMc mc; /* 0xCC */
+	u8 unkF8[0x110 - 0xF8];
+	MpvAdd add;             /* 0x110 */
+	MpvBlkTbl idst;         /* 0x120 (intra blocks written to the picture) */
+	MpvBlkTbl ibuf;         /* 0x154 (intra blocks written to a work area) */
 	s32 stat;               /* 0x188 (MPVLIB_STAT_*) */
 	s32 unk18C;             /* 0x18C */
 	s32 cond[MPV_COND_NUM]; /* 0x190 (MPV_SetCond values) */
@@ -153,13 +216,13 @@ typedef struct MpvObj {
 	s32 unk2B8;     /* 0x2B8 */
 	s32 qscale;     /* 0x2BC (quantiser_scale of the slice) */
 	MpvMv fwd;      /* 0x2C0 (forward motion vector parameters) */
-	u8 unk2D0[0x2E4 - 0x2D0];
-	MpvMv bwd; /* 0x2E4 (backward motion vector parameters) */
-	u8 unk2F4[0x308 - 0x2F4];
-	s32 mbaddr; /* 0x308 (address of the macroblock before the slice) */
-	s32 lastmb; /* 0x30C (number of macroblocks minus one) */
-	u8 unk310[0x324 - 0x310];
-	u8* buf[6]; /* 0x324 */
+	MpvMv bwd;      /* 0x2E4 (backward motion vector parameters) */
+	s32 mbaddr;     /* 0x308 (address of the current macroblock) */
+	s32 lastmb;     /* 0x30C (number of macroblocks minus one) */
+	s32 mbtype;     /* 0x310 (macroblock type flags) */
+	s32 cbp;        /* 0x314 (coded block pattern, see MpvDec.cbp) */
+	s32 dcpred[3];  /* 0x318 (DC predictors of Y, Cb and Cr) */
+	u8* buf[6];     /* 0x324 */
 	u8 unk33C[0x340 - 0x33C];
 	u8 buf340[0x80];
 	u8 buf3C0[0x80];
@@ -180,12 +243,12 @@ typedef struct MpvObj {
 	s32 unk12DC;       /* 0x12DC */
 	s32 unk12E0;       /* 0x12E0 */
 	s32 unk12E4;       /* 0x12E4 */
-	void* unk12E8;     /* 0x12E8 */
-	void* unk12EC;     /* 0x12EC */
+	void* intrafn;     /* 0x12E8 (coefficient decoder of intra blocks) */
+	void* interfn;     /* 0x12EC (coefficient decoder of non-intra blocks) */
 	s32 unk12F0;       /* 0x12F0 */
-	s32 unk12F4;       /* 0x12F4 */
-	void* unk12F8;     /* 0x12F8 */
-	void* unk12FC;     /* 0x12FC */
+	s32 mbcnt;         /* 0x12F4 (macroblocks left before the cond[8] call) */
+	void* dctbl_y;     /* 0x12F8 (DC size table of luma) */
+	void* dctbl_c;     /* 0x12FC (DC size table of chroma) */
 	s32 unk1300;       /* 0x1300 */
 	s32 lastsc;        /* 0x1304 (MPV_SC_* of the last decoded header) */
 	MpvUsrSj usrsj[4]; /* 0x1308 (user data output per MPV_SC_*) */

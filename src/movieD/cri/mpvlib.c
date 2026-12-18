@@ -272,31 +272,31 @@ void mpvlib_InitObj(MPV mpv)
 {
 	u8* lc;
 
-	lc           = mpvlib_libwork.lc;
-	mpv->tbl[0]  = lbl_17_bss_69B8;
-	mpv->tbl[1]  = lbl_17_bss_69BC - 0x10;
-	mpv->tbl[2]  = lbl_17_bss_69C0 - 0x20;
-	mpv->tbl[3]  = lbl_17_bss_69C4 - 0x20;
-	mpv->tbl[4]  = lbl_17_bss_69C8;
-	mpv->tbl[5]  = lbl_17_bss_69CC;
-	mpv->tbl[6]  = lbl_17_bss_69D0;
-	mpv->tbl[10] = lc + 0x160;
-	mpv->tbl[11] = lc + 0x180;
-	mpv->tbl[7]  = lc + 0x20;
-	mpv->tbl[8]  = lc;
-	mpv->tbl[9]  = lc + 0x60;
-	mpv->clip    = mpv_clip_0_255_base;
-	mpv->unk110  = mpv->clip;
-	mpv->unk114  = mpv->buf340;
-	mpv->unk118  = mpv->bufCC0;
-	mpv->unk11C  = mpv->unk118 + 0x180;
-	mpv->buf[0]  = mpv->buf440;
-	mpv->buf[1]  = mpv->buf4C0;
-	mpv->buf[2]  = mpv->buf540;
-	mpv->buf[3]  = mpv->buf5C0;
-	mpv->buf[4]  = mpv->buf340;
-	mpv->buf[5]  = mpv->buf3C0;
-	mpv->unk2B8  = 0;
+	lc            = mpvlib_libwork.lc;
+	mpv->tbl[0]   = lbl_17_bss_69B8;
+	mpv->tbl[1]   = lbl_17_bss_69BC - 0x10;
+	mpv->tbl[2]   = lbl_17_bss_69C0 - 0x20;
+	mpv->tbl[3]   = lbl_17_bss_69C4 - 0x20;
+	mpv->tbl[4]   = lbl_17_bss_69C8;
+	mpv->tbl[5]   = lbl_17_bss_69CC;
+	mpv->tbl[6]   = lbl_17_bss_69D0;
+	mpv->tbl[10]  = lc + 0x160;
+	mpv->tbl[11]  = lc + 0x180;
+	mpv->tbl[7]   = lc + 0x20;
+	mpv->tbl[8]   = lc;
+	mpv->tbl[9]   = lc + 0x60;
+	mpv->clip     = mpv_clip_0_255_base;
+	mpv->add.clip = mpv->clip;
+	mpv->add.coef = (s16*)mpv->buf340;
+	mpv->add.dst  = mpv->bufCC0;
+	mpv->add.src  = mpv->add.dst + 0x180;
+	mpv->buf[0]   = mpv->buf440;
+	mpv->buf[1]   = mpv->buf4C0;
+	mpv->buf[2]   = mpv->buf540;
+	mpv->buf[3]   = mpv->buf5C0;
+	mpv->buf[4]   = mpv->buf340;
+	mpv->buf[5]   = mpv->buf3C0;
+	mpv->unk2B8   = 0;
 }
 
 void mpvlib_InitUseLib(u8* lc)
@@ -395,16 +395,16 @@ MPV mpvlib_InitHn(MPV mpv)
 	mpvlib_InitPicAtr(&mpv->atr);
 	mpv->unk12C0 = 0;
 	mpv->unk12C4 = 0;
-	mpv->unk12F8 = lbl_17_bss_69E0;
-	mpv->unk12FC = lbl_17_bss_69DC;
+	mpv->dctbl_y = lbl_17_bss_69E0;
+	mpv->dctbl_c = lbl_17_bss_69DC;
 	mpv->codec   = 0;
 	mpv->unk12D8 = 0;
 	mpv->unk12DC = 0;
 	mpv->unk12E0 = 0;
 	mpv->unk12E4 = 0;
-	mpv->unk12E8 = fn_17_25ADC;
-	mpv->unk12EC = fn_17_21644;
-	mpv->unk12F4 = mpv->cond[7];
+	mpv->intrafn = fn_17_25ADC;
+	mpv->interfn = fn_17_21644;
+	mpv->mbcnt   = mpv->cond[7];
 	for (i = 0; i < 4; i++) {
 		MPV_SetUsrSj(mpv, i, NULL, NULL, NULL);
 	}

@@ -1870,6 +1870,24 @@ assignment (retail gives the handle `r31`, ahead of the locals); declaration
 order, handle copies, loop forms, optimization levels and compiler versions
 1.1 to 2.7 did not reproduce it.
 
+## CRI MPV macroblock layer unit (movieD)
+
+`src/movieD/cri/mpvdec.c` owns movieD `.text 0x13DEC--0x17230`, the bit
+masks, zigzag scan, default intra quantiser matrix and table in
+`.rodata 0xA68--0xB30` and the motion compensation function table and the
+scan and matrix in the inverse DCT order in `.bss 0x4E88--0x4F28`. It
+decodes the slice data of I, P, B and D pictures (macroblock addresses,
+types, quantiser scales, motion vectors and coded block patterns), calls the
+coefficient decoders and the inverse DCT, predicts macroblocks from the
+reference pictures and writes them to the picture and output buffers. The
+PS2 build decodes with its IPU and has no counterpart, so the functions,
+tables and the file name keep address or inferred names (HYPOTHESIS); the
+bit stream syntax follows ISO/IEC 11172-2 and the offsets, flags and table
+layouts are VERIFIED from the retail code. It is C for the same reason as
+the CRI Sofdec units. 25 of 39 functions match; the others differ in
+register assignment, instruction scheduling and two loop guards that the
+configured compiler folds, so the unit stays `NonMatching`.
+
 ## CRI MPV header decoding unit (movieD)
 
 `src/movieD/cri/mpvhdec.c` owns movieD `.text 0x18188--0x1A94C` and the
@@ -1880,7 +1898,7 @@ size, rates and time code, picture type and motion vector ranges, the
 quantiser matrices, the decoder functions selected from them and the user
 data copied to the stream joints and buffer of the handle. The PS2 build
 carries the same unmangled names in the reverse of the GameCube order (its
-`MPVHDEC_Init` and `mpvhdec_RecoverSj` have no GameCube code) and the
+`MPVHDEC_Init` has no GameCube code) and the
 `MPV_DecodePicAtrSj` stream joint calls (CORROBORATED); the header layouts
 follow ISO/IEC 11172-2 and 13818-2 and the offsets and error codes are
 VERIFIED from the retail code. The functions below `MPV_GoNextDelimSj`
