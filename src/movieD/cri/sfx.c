@@ -83,12 +83,12 @@ extern "C" const char sfx_version[] = "\nCRI SFX/GC Ver.1.24 Build:May  9 2003 1
 
 extern "C" void* memset(void* dst, int fill, u32 len);
 
-extern "C" void fn_17_10980(void*);
-extern "C" void* fn_17_109F0();
-extern "C" void fn_17_10A60(void);
-extern "C" void fn_17_10AAC(void);
-extern "C" void fn_17_10B6C(void);
-extern "C" void fn_17_10B8C(void);
+extern "C" void SFXZ_Destroy(void*);
+extern "C" void* SFXZ_Create();
+extern "C" void SFXZ_Finish(void);
+extern "C" void SFXZ_Init(void);
+extern "C" void SFXSUD_Finish(void);
+extern "C" void SFXSUD_Init(void);
 extern "C" void fn_17_5ED04(void);
 extern "C" void fn_17_E940(void*);
 extern "C" void* fn_17_E9C0(void*);
@@ -156,7 +156,7 @@ extern "C" void fn_17_E384(SfxHn* hn)
 		void* ahn = hn->ahn;
 
 		hn->used = 0;
-		fn_17_10980(zhn);
+		SFXZ_Destroy(zhn);
 		fn_17_E940(ahn);
 		lbl_17_bss_D8.numHn--;
 	}
@@ -219,7 +219,7 @@ extern "C" SfxHn* fn_17_E4E4(void* work, s32 worksize)
 
 	fn_17_E3FC(hn, work, worksize);
 
-	zhn = fn_17_109F0();
+	zhn = SFXZ_Create();
 	if (zhn == NULL) {
 		fn_17_E338(NULL, NULL, SFX_ERR_ZHN);
 		fn_17_E384(hn);
@@ -249,9 +249,9 @@ extern "C" void fn_17_E758(void (*errFunc)(void*, const char*), void* errObj)
 extern "C" void fn_17_E76C(void)
 {
 	if (lbl_17_bss_D0 > 0) {
-		fn_17_10A60();
+		SFXZ_Finish();
 		fn_17_EA3C();
-		fn_17_10B6C();
+		SFXSUD_Finish();
 		lbl_17_bss_D0--;
 	}
 }
@@ -277,8 +277,8 @@ extern "C" void fn_17_E810(void)
 		lbl_17_bss_D8.maxHn = 8;
 		lbl_17_bss_D8.unk14 = 1;
 		fn_17_5ED04();
-		fn_17_10B8C();
-		fn_17_10AAC();
+		SFXSUD_Init();
+		SFXZ_Init();
 		fn_17_EA80();
 		lbl_17_bss_D4 = 0;
 		lbl_17_bss_D0++;

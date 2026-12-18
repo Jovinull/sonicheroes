@@ -40,3 +40,228 @@ movieD/cri/sfx.c:
 movieD/cri/sfxahn.c:
 	.text       start:0x0000E89C end:0x0000EAC0
 	.bss        start:0x00000588 end:0x00000630
+
+movieD/cri/sfxzmv.c:
+	.text       start:0x0000EAC0 end:0x00010AF4
+	.rodata     start:0x000008A0 end:0x00000958
+	.bss        start:0x00000630 end:0x00000860
+
+movieD/cri/sfxsud.c:
+	.text       start:0x00010AF4 end:0x00010BAC
+
+movieD/cri/mem.c:
+	.text       start:0x00011FE4 end:0x000120E4
+
+movieD/cri/mpsdec.c:
+	.text       start:0x000120E4 end:0x00013114
+
+movieD/cri/mpsdel.c:
+	.text       start:0x00013114 end:0x00013244
+	.data       start:0x000236A8 end:0x000236E0
+
+movieD/cri/mpsget.c:
+	.text       start:0x00013244 end:0x00013498
+
+movieD/cri/mpslib.c:
+	.text       start:0x00013498 end:0x00013DEC
+	.rodata     start:0x00000A30 end:0x00000A68
+	.bss        start:0x00004E78 end:0x00004E88
+
+movieD/cri/mpvdec.c:
+	.text       start:0x00013DEC end:0x00017230
+	.rodata     start:0x00000A68 end:0x00000B30
+	.bss        start:0x00004E88 end:0x00004F28
+
+movieD/cri/mpvdel.c:
+	.text       start:0x00017230 end:0x000175CC
+
+movieD/cri/mpvemp.c:
+	.text       start:0x000175CC end:0x000178B8
+	.data       start:0x000236E0 end:0x00023728
+
+movieD/cri/mpverr.c:
+	.text       start:0x000178B8 end:0x00017AE8
+	.bss        start:0x00004F28 end:0x00004F40
+
+movieD/cri/mpvfrm.c:
+	.text       start:0x00017AE8 end:0x00017F70
+
+movieD/cri/mpvinf.c:
+	.text       start:0x00017F70 end:0x00018188
+
+movieD/cri/mpvhdec.c:
+	.text       start:0x00018188 end:0x0001A94C
+	.rodata     start:0x00000B30 end:0x00000C58
+
+movieD/cri/mpvlib.c:
+	.text       start:0x0001A94C end:0x0001BE48
+	.rodata     start:0x00000C58 end:0x00000D00
+	.bss        start:0x00004F40 end:0x000053B8
+
+movieD/cri/sfadxt.c:
+	.text       start:0x0002F120 end:0x00031248
+	.rodata     start:0x00000DF0 end:0x00000E58
+	.bss        start:0x00006A50 end:0x00006A78
+
+movieD/cri/sfaoap.c:
+	.text       start:0x00031248 end:0x00031994
+	.rodata     start:0x00000E58 end:0x00000E90
+
+movieD/cri/sfbuf.c:
+	.text       start:0x00031994 end:0x0003417C
+
+movieD/cri/sfcon.c:
+	.text       start:0x0003417C end:0x000345BC
+
+movieD/cri/sfcre.c:
+	.text       start:0x000345BC end:0x00035B60
+	.rodata     start:0x00000E90 end:0x00000FE8
+	.bss        start:0x00006A78 end:0x00007B18
+
+movieD/cri/sfhds.c:
+	.text       start:0x00035B60 end:0x00036D60
+	.bss        start:0x00007B18 end:0x00007D20
+
+movieD/cri/sflib.c:
+	.text       start:0x00036D60 end:0x000374A4
+	.rodata     start:0x00000FE8 end:0x00001040
+	.bss        start:0x00007D20 end:0x00007F50
+
+movieD/cri/sfmem.c:
+	.text       start:0x000374A4 end:0x000375C0
+	.rodata     start:0x00001040 end:0x00001078
+
+movieD/cri/sfmps.c:
+	.text       start:0x000375C0 end:0x0003A270
+	.rodata     start:0x00001078 end:0x000010C0
+	.bss        start:0x00007F50 end:0x00009768
+
+movieD/cri/sfmpv.c:
+	.text       start:0x0003A270 end:0x00041164
+	.rodata     start:0x000010C0 end:0x00001160
+	.bss        start:0x00009768 end:0x0001B7F8
+
+movieD/cri/sfmpvf.c:
+	.text       start:0x00041164 end:0x000415E0
+
+movieD/cri/sfpl2.c:
+	.text       start:0x000415E0 end:0x00041BFC
+
+movieD/cri/sfply.c:
+	.text       start:0x00041BFC end:0x0004581C
+	.rodata     start:0x00001160 end:0x000012F8
+	.data       start:0x00024368 end:0x00024388
+
+movieD/cri/sfpts.c:
+	.text       start:0x0004581C end:0x00045DCC
+
+movieD/cri/sfsee.c:
+	.text       start:0x00045DCC end:0x000472E0
+
+movieD/cri/sfset.c:
+	.text       start:0x000472E0 end:0x00047CBC
+
+movieD/cri/sftim.c:
+	.text       start:0x00047CBC end:0x0004A2AC
+	.rodata     start:0x000012F8 end:0x00001378
+	.bss        start:0x0001B7F8 end:0x0001B808
+
+movieD/cri/sftrn.c:
+	.text       start:0x0004A2AC end:0x0004ABD0
+
+movieD/cri/sfuo.c:
+	.text       start:0x0004ABD0 end:0x0004B0A0
+	.rodata     start:0x00001378 end:0x000013B0
+
+movieD/cri/sfvom.c:
+	.text       start:0x0004B0A0 end:0x0004B444
+	.rodata     start:0x000013B0 end:0x000013E8
+
+movieD/cri/sftmr.c:
+	.text       start:0x0004B444 end:0x0004B508
+
+movieD/cri/sftst.c:
+	.text       start:0x0004B508 end:0x0004C828
+	.rodata     start:0x000013E8 end:0x00001590
+	.bss        start:0x0001B808 end:0x0001B820
+
+movieD/cri/sfh.c:
+	.text       start:0x0004C828 end:0x0004FC4C
+	.rodata     start:0x00001590 end:0x00001628
+	.data       start:0x00024388 end:0x000243D0
+	.bss        start:0x0001B820 end:0x0001B838
+
+movieD/cri/utytime.c:
+	.text       start:0x0004FC4C end:0x0004FCD4
+	.rodata     start:0x00001628 end:0x00001630
+
+movieD/cri/utymem.c:
+	.text       start:0x0004FCD4 end:0x0004FE10
+
+movieD/cri/utymdiv.c:
+	.text       start:0x0004FE10 end:0x0004FF74
+	.rodata     start:0x00001630 end:0x00001640
+
+movieD/cri/utytmr.c:
+	.text       start:0x0004FF74 end:0x000501D4
+	.bss        start:0x0001B838 end:0x0001B848
+
+movieD/cri/utygqr.c:
+	.text       start:0x000501D4 end:0x0005023C
+
+movieD/cri/mwsffrm.c:
+	.text       start:0x0005023C end:0x0005157C
+	.rodata     start:0x00001640 end:0x00001808
+
+movieD/cri/mwsfrna.c:
+	.text       start:0x0005157C end:0x0005160C
+
+movieD/cri/mwsfrsc.c:
+	.text       start:0x0005160C end:0x0005163C
+
+movieD/cri/mwsflsc.c:
+	.text       start:0x0005163C end:0x000520A4
+	.rodata     start:0x00001808 end:0x00001AF8
+	.bss        start:0x0001B848 end:0x0001B968
+
+movieD/cri/mwsfsvm.c:
+	.text       start:0x000520A4 end:0x00052530
+	.bss        start:0x0001B968 end:0x0001BA78
+
+movieD/cri/mwsfstm.c:
+	.text       start:0x00052530 end:0x000528C8
+
+movieD/cri/mwsfsee.c:
+	.text       start:0x000528C8 end:0x000528D4
+
+movieD/cri/mwsfsfx.c:
+	.text       start:0x000528D4 end:0x00054694
+	.rodata     start:0x00001AF8 end:0x000022B0
+
+movieD/cri/mwsfcre.c:
+	.text       start:0x00054694 end:0x00057E84
+	.rodata     start:0x000022B0 end:0x00002798
+	.data       start:0x000243D0 end:0x00024528
+	.bss        start:0x0001BA78 end:0x0001BAA0
+
+movieD/cri/mwsflib.c:
+	.text       start:0x00057E84 end:0x0005865C
+	.rodata     start:0x00002798 end:0x000029A8
+	.bss        start:0x0001BAA0 end:0x0001CD20
+
+movieD/cri/mwsfd_ply.c:
+	.text       start:0x0005865C end:0x00059804
+	.rodata     start:0x000029A8 end:0x00002C40
+
+movieD/cri/mwply_api.c:
+	.text       start:0x00059804 end:0x0005ACFC
+	.rodata     start:0x00002C40 end:0x00003250
+
+movieD/cri/mwsfsvr.c:
+	.text       start:0x0005ACFC end:0x0005C0B0
+	.rodata     start:0x00003250 end:0x00003338
+
+movieD/cri/mwsst.c:
+	.text       start:0x0005C0B0 end:0x0005CC3C
+	.rodata     start:0x00003338 end:0x000033B8
+	.data       start:0x00024528 end:0x00024530
