@@ -1247,6 +1247,46 @@ Evidence and rationale:
 The policy therefore tracks it in `c_sources_compiled_as_cpp`. New game-owned
 sources may not use this exception as an escape hatch.
 
+### CRI CFT/GC reviewed C boundary units
+
+`movieD/cri/cft.c` (`.text 0x5CC3C`–`0x5EE48`) and
+`movieD/cri/cft_coladj.c` (`.text 0x5EE48`–`0x604FC`) are reviewed C boundary
+sources. Both are `NonMatching`.
+
+Evidence and rationale:
+
+- CORROBORATED: the first unit's `.rodata` opens with the CRI version string
+  `"\nCRI CFT/GC Ver.1.29 Build:May  9 2003 15:17:25\n"`. The PS2 `MOVIE.BIN`
+  build has the matching `cft_ver_str` object, and its CFT and SFX objects
+  carry the `__gnu_compiled_c` marker, so the vendor library is C;
+- the callers are the C-compiled `sfx.c`, `sfxahn.c` and `sfxcnv.c` units,
+  which declare these functions with C linkage;
+- VERIFIED: the unit boundary is at `0x5EE48`. Each unit owns its own literal
+  pool, and `255.0f` appears in both pools. The first unit owns `.bss`
+  `0x1CD40`–`0x1E148` and `.data` `0x24530`; the second owns `.bss`
+  `0x1E148`, `.data` `0x24538`–`0x24580` and the colour matrices;
+- the second file name is descriptive: the unit builds the PS2
+  `CFT_Make*ColAdjTbl` family of tables, and the original name is UNKNOWN.
+
+Reconstruction status (default CRI flags, `-str readonly -use_lmw_stmw on`):
+
+- `cft.c` `.rodata` (literal pool and version string) is exact, and 12/21
+  functions are exact (the empty functions and the version accessor). The
+  table builders `fn_17_5CC3C`, `fn_17_5D4D0`, `fn_17_5EC08` and `fn_17_5ED04`
+  are close: the remaining gaps are register allocation and unfolded loop
+  guards;
+- `fn_17_5E158` and `fn_17_5E728` use `ps_add`/`ps_merge*` and set `GQR4` with
+  `mtspr`, which C cannot express with this compiler. They are left
+  unreconstructed rather than written as transcribed assembly;
+- HYPOTHESIS: the cache-control tilers (`fn_17_5D75C`, `fn_17_5DA88`,
+  `fn_17_5DEAC`) may also have used inline assembly for `dcbz`/`dcbt`. The C
+  reconstruction uses the `__dcbz`/`__dcbt` intrinsics and does not yet
+  reproduce the retail store sequence;
+- `cft_coladj.c` `.data` and `.bss` are exact. The colour-adjust table
+  builders and the Z-format converter are reconstructed in part; the matrix
+  helpers (`fn_17_5FCA4`, `fn_17_5FE10`, `fn_17_5FF98`) and the remaining
+  converters are still open.
+
 ### CRI SVM compiler-mode exception and complete unit
 
 `game/cri/svm.c` retains the reviewed CRI C ABI boundary and uses
