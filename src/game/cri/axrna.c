@@ -613,7 +613,7 @@ void fn_802242CC(AxRna* p)
 	fn_802240CC(p, 0);
 	for (i = 0; i < p->nch; i++) {
 		if (p->strmB[i] != NULL) {
-			p->strmB[i]->vtbl->stop(p->strmB[i]);
+			p->strmB[i]->vtbl->destroy(p->strmB[i]);
 		}
 		if (p->cb[i] != NULL) {
 			fn_80224D00(p->cb[i]);

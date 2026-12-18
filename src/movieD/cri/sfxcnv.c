@@ -170,10 +170,10 @@ static const f32 sfxcnv_scale_value = 1.164f;
 
 extern void fn_17_E338(void*, void*, const char*);
 extern long fn_17_E2F4(void*, const char*);
-extern long fn_17_EAE0(void*);
+extern long SFXZ_IsSetZclip(void*);
 extern long fn_17_E2FC(SfxHandle*);
-extern void fn_17_F058(void*, long, void*);
-extern void fn_17_F7F8(void*, long, void*);
+extern void SFXZ_MakeCnvZ32Tbl(void*, long, void*);
+extern void SFXZ_MakeCnvZ16Tbl(void*, long, void*);
 extern void fn_17_5F274(void*);
 extern void fn_17_5F04C(void*);
 extern void fn_17_E8D8(void*, long, void*);
@@ -215,8 +215,8 @@ extern void fn_17_ABF8(SfxHandle*, SfxFrame*, void*);
 extern void fn_17_B3B4(SfxHandle*, SfxFrame*, void*);
 extern long fn_17_8C78(SfxHandle*);
 extern long fn_17_8C68(SfxHandle*);
-extern long fn_17_10B4C(SfxHandle*);
-extern long fn_17_10B20(SfxHandle*);
+extern long SFX_IsEnablePicUsr(SfxHandle*);
+extern long SFX_GetTypeDivField(SfxHandle*);
 extern long fn_17_8C88(SfxHandle*);
 
 extern int fn_17_9A70(SfxHandle*, int);
@@ -447,19 +447,19 @@ void fn_17_92F8(SfxHandle* handle, SfxFrame* frame, void* output)
 
 void fn_17_9318(SfxHandle* handle, SfxFrame* frame)
 {
-	if (fn_17_EAE0(handle->decoder) != 1) {
+	if (SFXZ_IsSetZclip(handle->decoder) != 1) {
 		fn_17_E338(handle, frame, lbl_17_rodata_4B4);
 	} else {
-		fn_17_F058(handle->decoder, frame->format, handle->output);
+		SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 	}
 }
 
 void fn_17_9384(SfxHandle* handle, SfxFrame* frame)
 {
-	if (fn_17_EAE0(handle->decoder) != 1) {
+	if (SFXZ_IsSetZclip(handle->decoder) != 1) {
 		fn_17_E338(handle, frame, lbl_17_rodata_4E0);
 	} else {
-		fn_17_F7F8(handle->decoder, frame->format, handle->output);
+		SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 	}
 }
 
@@ -550,12 +550,12 @@ void sfxcnv_MakeTable(SfxHandle* handle)
 
 void fn_17_9A10(SfxHandle* handle, SfxFrame* frame)
 {
-	fn_17_F058(handle->decoder, frame->format, handle->output);
+	SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 }
 
 void fn_17_9A40(SfxHandle* handle, SfxFrame* frame)
 {
-	fn_17_F7F8(handle->decoder, frame->format, handle->output);
+	SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 }
 
 int fn_17_9A70(SfxHandle* handle, int format)
@@ -680,7 +680,7 @@ void fn_17_A010(SfxHandle* handle, SfxFrame* frame, long depth, void* output)
 		case 0x20:
 			if (sfxcnv_can_convert(handle, 0xD) == 1) {
 				handle->conversion = 0xD;
-				fn_17_F058(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F4E8(&input, &result, handle->output);
 			break;
@@ -730,14 +730,14 @@ void fn_17_A188(SfxHandle* handle, SfxFrame* frame, long depth, void* output)
 		case 0x10:
 			if (sfxcnv_can_convert(handle, 0xB) == 1) {
 				handle->conversion = 0xB;
-				fn_17_F7F8(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ16Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F5F8(&input, &result, handle->output);
 			break;
 		case 0x20:
 			if (sfxcnv_can_convert(handle, 0xD) == 1) {
 				handle->conversion = 0xD;
-				fn_17_F058(handle->decoder, frame->format, handle->output);
+				SFXZ_MakeCnvZ32Tbl(handle->decoder, frame->format, handle->output);
 			}
 			fn_17_5F4EC(&input, &result, handle->output);
 			break;
@@ -754,7 +754,7 @@ void fn_17_A38C(SfxHandle* handle, SfxFrame* frame, long depth, void* output)
 	if (handle->format == 0) {
 		handle->format = fn_17_E2F4(frame, "COMPO");
 	}
-	if (fn_17_EAE0(handle->decoder) != 1) {
+	if (SFXZ_IsSetZclip(handle->decoder) != 1) {
 		fn_17_E338(handle, frame, "E201315: sfxcnv_CnvFrmZcmn : zclip is not set.");
 	} else {
 		switch (*(long*)frame) {
@@ -929,7 +929,8 @@ void fn_17_A9C0(SfxHandle* handle, SfxFrame* frame, void* output, long field)
 	switch (fn_17_8C78(handle)) {
 		case -1:
 			use_alpha = 0;
-			if (fn_17_10B4C(handle) == 1 && fn_17_10B20(handle) == 1 && fn_17_8C68(handle) == 0) {
+			if (SFX_IsEnablePicUsr(handle) == 1 && SFX_GetTypeDivField(handle) == 1
+			    && fn_17_8C68(handle) == 0) {
 				use_alpha = 1;
 			}
 			break;
@@ -1073,7 +1074,7 @@ void fn_17_AFFC(SfxHandle* handle, SfxFrame* frame, void* output)
 		switch (fn_17_8C78(handle)) {
 			case -1:
 				use_alpha = 0;
-				if (fn_17_10B4C(handle) == 1 && fn_17_10B20(handle) == 1
+				if (SFX_IsEnablePicUsr(handle) == 1 && SFX_GetTypeDivField(handle) == 1
 				    && fn_17_8C68(handle) == 0) {
 					use_alpha = 1;
 				}
@@ -1871,7 +1872,8 @@ long fn_17_E228(SfxHandle* handle)
 	switch (fn_17_8C78(handle)) {
 		case -1:
 			result = 0;
-			if (fn_17_10B4C(handle) == 1 && fn_17_10B20(handle) == 1 && fn_17_8C68(handle) == 0) {
+			if (SFX_IsEnablePicUsr(handle) == 1 && SFX_GetTypeDivField(handle) == 1
+			    && fn_17_8C68(handle) == 0) {
 				result = 1;
 			}
 			break;
