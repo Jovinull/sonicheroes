@@ -1321,41 +1321,50 @@ u8* fn_17_14898(MpvMc* mc, f64* tmp)
 /* Skipped macroblocks of a P picture: copies them from the reference. */
 void fn_17_14948(MPV mpv, s32 n)
 {
-	MpvMbPos pos;
-	MpvPlane* ref;
-	MpvMc* mc;
+	s32 row;
 	f64* tmp;
-	u8* out;
+	MpvPlane* ref;
+	MpvPlane* cur;
 	s32 cpitch;
 	s32 ypitch;
-	s32 row;
+	MpvMbPos pos;
+	MpvMc* mc;
+	u8* out;
 
 	ref          = mpv->frm.ref;
 	tmp          = (f64*)mpv->bufCC0;
 	out          = mpv->frm.buf;
 	ypitch       = ref->ypitch;
 	cpitch       = ref->cpitch;
-	mpv->frm.buf = out + (n * 0x180 - 0x180);
+	mpv->frm.buf = out + (n - 1) * 0x180;
 	row          = (ypitch - 1) * 8;
 	mc           = &mpv->mc;
+	cur          = &ref[1];
 	while (--n != 0) {
 		((MpvMbPosFn)mpv->mbfn)(mpv, mpv->mbaddr - n, &pos, ref);
 		mc->cpypitch = cpitch;
 		mc->cpydst   = out;
 		mc->src      = ref->cb + pos.c;
 		mc->cpydst   = fn_17_14898(mc, tmp);
-		mc->src      = ref->cr + pos.c;
-		mc->cpydst   = fn_17_14898(mc, tmp + 8);
+		tmp += 8;
+		mc->src = ref->cr + pos.c;
+		out     = fn_17_14898(mc, tmp);
+		tmp += 8;
 		mc->cpypitch = ypitch;
+		mc->cpydst   = out;
 		mc->src      = ref->y + pos.y;
-		mc->cpydst   = fn_17_14898(mc, tmp + 16);
+		mc->cpydst   = fn_17_14898(mc, tmp);
+		tmp += 8;
 		mc->src += 8;
-		mc->cpydst = fn_17_14898(mc, tmp + 24);
+		mc->cpydst = fn_17_14898(mc, tmp);
+		tmp += 8;
 		mc->src += row;
-		mc->cpydst = fn_17_14898(mc, tmp + 32);
+		mc->cpydst = fn_17_14898(mc, tmp);
+		tmp += 8;
 		mc->src += 8;
-		out = fn_17_14898(mc, tmp + 40);
-		fn_17_14E60((f64*)mpv->bufCC0, &pos, &ref[1]);
+		out = fn_17_14898(mc, tmp);
+		tmp = (f64*)mpv->bufCC0;
+		fn_17_14E60(tmp, &pos, cur);
 	}
 }
 
