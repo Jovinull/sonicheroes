@@ -1,4 +1,5 @@
 #include "movieD/movie_manager.h"
+#include "movieD/adv_staffroll.h"
 #include "game/mobject.h"
 
 // MOVIE_PLAYSUB: the story-movie sequence, the movie select screen and the
@@ -73,32 +74,6 @@ struct MOVIE_PLAY_HOOKS {
 	void (*Cansel)(void);
 };
 
-class THeapCtrl
-{
-public:
-	void* Malloc(u32 size);
-};
-
-extern "C" THeapCtrl* lbl_8042C148; // the task heap
-
-class TObject
-{
-public:
-	TObject(TObject* parent);
-
-	static void* operator new(size_t size);
-	void Kill() { flags |= 1; }
-
-	void* vtbl; // 0x00
-	u16 flags;  // 0x04
-	u8 pad06[0x28 - 0x06];
-};
-
-inline void* TObject::operator new(size_t size)
-{
-	return lbl_8042C148->Malloc(size);
-}
-
 // main.dol's per-controller state array (0x4C bytes each); only the fields
 // used here are named.
 struct GAME_PAD_STATE {
@@ -159,16 +134,6 @@ void fn_800A74BC(int mode);
 #define GAME_PAD (lbl_8029BBD0[lbl_802408F8].key)
 
 // ---------------------------------------------------------------------------
-// The staff-roll unit of this module (0x29D0-0x87CC).
-
-extern "C" {
-void fn_17_4DB0(TObject* parent, f32* param);
-void fn_17_4EB8(void);
-void fn_17_4FC8(void);
-extern s32 lbl_17_bss_68;
-}
-
-// ---------------------------------------------------------------------------
 // Module data
 
 struct MovieAdxStart {
@@ -200,10 +165,10 @@ void* lbl_17_data_2C[7] = {
 	lbl_17_data_139E4,
 	lbl_17_data_1D058,
 };
-// Staff-roll parameters; [3] is its length.
-f32 lbl_17_data_48[4] = { 320.0f, 160.0f, 0.0f, 600.0f };
-f32 lbl_17_data_58[5] = { 10920.0f, 12600.0f, 11820.0f, 12000.0f, 11040.0f };
-s32 lbl_17_data_6C[5] = { 6000, 3300, 3600, 3120, 6000 };
+// The staff-roll parameters; the time is set per story.
+sSTAFFROLLPARAM lbl_17_data_48 = { 320.0f, 160.0f, 0.0f, 600.0f };
+f32 lbl_17_data_58[5]          = { 10920.0f, 12600.0f, 11820.0f, 12000.0f, 11040.0f };
+s32 lbl_17_data_6C[5]          = { 6000, 3300, 3600, 3120, 6000 };
 
 s32 lbl_17_bss_10; // the movie volume, never set in this module
 }
@@ -319,11 +284,11 @@ void MOVIE_PLAYSUB::Init()
 	if (MODESWITCH_GET(0x28) == 2) {
 		MoviePlaySub.movieNo = 24;
 		fn_800CCC6C("SNG_E0404.adx");
-		mTimer            = 1;
-		lbl_17_data_48[3] = 12120.0f;
+		mTimer              = 1;
+		lbl_17_data_48.time = 12120.0f;
 	} else {
-		lbl_17_data_48[3] = lbl_17_data_58[fn_801383F0(StoryManage)];
-		mTimer            = -1;
+		lbl_17_data_48.time = lbl_17_data_58[fn_801383F0(StoryManage)];
+		mTimer              = -1;
 	}
 
 	if (MoviePlaySub.movieNo >= 0) {
@@ -338,7 +303,7 @@ void MOVIE_PLAYSUB::Init()
 		fn_80205624();
 		if (list->staffroll != 0) {
 			mTask = new TObject(lbl_8042C110);
-			fn_17_4FC8();
+			ADV_STAFFROLL::Initialize();
 		} else {
 			mTask = NULL;
 		}
@@ -358,7 +323,7 @@ void MOVIE_PLAYSUB::End()
 	if (mTask != NULL) {
 		mTask->Kill();
 		fn_80016BBC(lbl_8029C2E4);
-		fn_17_4EB8();
+		ADV_STAFFROLL::Finalize();
 		mTask = NULL;
 	}
 	fn_8020577C();
@@ -390,7 +355,7 @@ int MOVIE_PLAYSUB::Loop()
 			if (mTask != NULL) {
 				mTask->Kill();
 				fn_80016BBC(lbl_8029C2E4);
-				fn_17_4EB8();
+				ADV_STAFFROLL::Finalize();
 				mTask = NULL;
 			}
 			fn_801306BC();
@@ -530,7 +495,7 @@ int MOVIE_PLAYSUB::DefaultPlay(int playing)
 					if (mStaffRoll == 0 && lbl_8042C180->unk38 == 5
 					    && MOVIE_PLAY::MovieLists[MoviePlaySub.movieNo].staffroll != 0) {
 						mStaffRoll = 1;
-						fn_17_4DB0(mTask, lbl_17_data_48);
+						ADV_STAFFROLL::Create(mTask, lbl_17_data_48);
 						MoviePlaySub.movieNo = getNextStaffrollMovie(MoviePlaySub.movieNo, 1);
 						restartSmallMovie();
 					} else {
@@ -554,7 +519,7 @@ int MOVIE_PLAYSUB::DefaultPlay(int playing)
 			}
 			break;
 		case 3:
-			if (lbl_17_bss_68 == 0) {
+			if (ADV_STAFFROLL::OnPerf == 0) {
 				switch (fn_800CB5BC()) {
 					case -1:
 					case 0:

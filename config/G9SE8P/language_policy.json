@@ -196,6 +196,8 @@
     "game/player/player_barrier.cpp",
     "game/skyfs_adx.c",
     "game/storyTable.cpp",
+    "movieD/adv_menu.cpp",
+    "movieD/adv_window.cpp",
     "movieD/cri/mem.c",
     "movieD/cri/mpsdec.c",
     "movieD/cri/mpsdel.c",

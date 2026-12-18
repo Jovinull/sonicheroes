@@ -10,7 +10,10 @@
 // MODESWITCH_ENUM: CORROBORATED) or from the CRI SDK (Mwsfd* fields:
 // HYPOTHESIS where the field is not used here).
 
+#ifndef MOVIED_SIZE_T
+#define MOVIED_SIZE_T
 typedef unsigned long size_t;
+#endif
 
 struct RwRaster {
 	RwRaster* parent;
