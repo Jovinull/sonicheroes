@@ -1653,6 +1653,646 @@ depend on emission order keep the default CRI flags.
   the header writer, which is why `adxsje_output_header` is 0x13E8 bytes.
 
 
+### CRI Sofdec player API unit (movieD)
+
+`movieD/cri/mwply_api.c` (`.text` 0x59804-0x5ACFC, `.rodata` 0x2C40-0x3250 of
+movieD) is the Sofdec player API: the `mwPly*`/`mwSfd*` entry points and the
+`MWSFD_*` handle accessors. It is a reviewed C boundary like the CRI ADX units
+above (plain C linkage, no PS2 source-file record) and uses `-inline deferred`
+for the same three reasons: its GameCube text order is the exact reverse of the
+PS2 order of the same 55 functions (two empty GameCube-only functions end the
+unit); its string pool follows the GameCube
+(emission) order, with the strings of inlined `mwPlyGetSfdHn` placed where the
+first caller is emitted; and the early API functions inline
+`MWSFD_IsEnableHndl` and `mwPlyGetSfdHn`, which come later in the PS2 order.
+With `-inline auto` the inlining and emission order are lost. The owned
+`.rodata` is byte-identical (retail adds seven bytes of alignment padding after
+it). The unit stays `NonMatching`: 54 of 57 functions are word-exact, and
+`mwPlyAttachM2v` (an unreachable error call left in place), `mwPlySetReloadTime`
+(one register) and `mwPlySetBpicSkip` (two scheduled words) still differ.
+
+### CRI Sofdec handle creation unit (movieD)
+
+`src/movieD/cri/mwsfcre.c` owns movieD `.text 0x54694--0x57E84`, `.rodata
+0x22B0--0x2798`, `.data 0x243D0--0x24528` and `.bss 0x1BA78--0x1BAA0`: handle
+creation and destruction (`mwPlyCreateSofdec`, `mwSfdDestroy`), the
+per-handle allocator (`MWSFD_Malloc`, `MWSFD_Free`), the work-size
+calculators and the handle interface table. It is C for the same reason as
+the other CRI Sofdec units (CRI C middleware; the PS2 build carries the same
+unmangled names in the reverse order). The unit stays `NonMatching`: 35 of 40
+functions are word-exact, and the remaining differences (an unfolded loop
+test and two inlining decisions) are listed in the source.
+
+### CRI Sofdec SFX and tag unit (movieD)
+
+`src/movieD/cri/mwsfsfx.c` owns movieD `.text 0x528D4--0x54694` and `.rodata
+0x1AF8--0x22B0`: the `MWSFSFX_*`, `MWSFTAG_*`, `mwPlyFx*` and SFX-related
+`MWSFD_*` functions that connect the player to the SFX frame converter and
+read the add-info tags. It is C for the same reason as the other CRI Sofdec
+units (CRI C middleware, unmangled names that the PS2 build carries in the
+reverse order). The unit stays `NonMatching` until its two register-allocation
+differences are resolved.
+
+## CRI Sofdec resource and seamless-entry hook units (movieD)
+
+`src/movieD/cri/mwsfrsc.c` owns movieD `.text 0x5160C--0x5163C`
+(`mwPlySwitchToIdle`, the empty `mwPlySaveRsc`/`mwPlyRestoreRsc` and two
+unnamed empty functions) and `src/movieD/cri/mwsfsee.c` owns `.text
+0x528C8--0x528D4` (the empty `MWSFSEE_*` hooks). Both are C for the same reason
+as the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
+build carries in the reverse order). Both units are `Matching`.
+
+## CRI Sofdec stream unit (movieD)
+
+`src/movieD/cri/mwsfstm.c` owns movieD `.text 0x52530--0x528C8`: the
+`MWSTM_*` wrappers around the ADX stream (`ADXSTM_*`) in `main.dol`. It is C
+for the same reason as the other CRI Sofdec units (CRI C middleware, unmangled
+names that the PS2 build carries in the reverse order). The unit stays
+`NonMatching` until `MWSTM_SeekSct` (a two-register swap) is exact.
+
+## CRI Sofdec server-manager unit (movieD)
+
+`src/movieD/cri/mwsfsvm.c` owns movieD `.text 0x520A4--0x52530` and `.bss
+0x1B968--0x1BA78`: the `MWSFSVM_*` wrappers around the ADX server manager in
+`main.dol`, `mwPlyEntryErrFn` and `mwl_callErrCb`. It is C for the same reason
+as the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
+build carries in the reverse order). The unit is `Matching`.
+
+## CRI Sofdec seamless-loop unit (movieD)
+
+`src/movieD/cri/mwsflsc.c` owns movieD `.text 0x5163C--0x520A4`, `.rodata
+0x1808--0x1AF8` and `.bss 0x1B848--0x1B968`: seamless and loop playback
+through LSC (`mwPlyEntryFname`, `mwPlyStartSeamless`, `mwPlyStartFnameLp`,
+`mwPlyStartAfsLp`, `mwPlyLinkStm`) and the `MWSFLSC_*` wrappers. It is C for
+the same reason as the other CRI Sofdec units (CRI C middleware, unmangled
+names that the PS2 build carries in the reverse order). The unit is
+`Matching`.
+
+## CRI Sofdec audio-output unit (movieD)
+
+`src/movieD/cri/mwsfrna.c` owns movieD `.text 0x5157C--0x5160C`: the four
+`MWSFRNA_*` volume and pan wrappers around SFD. It is C for the same reason as
+the other CRI Sofdec units (CRI C middleware, unmangled names that the PS2
+build carries in the reverse order). The unit is `Matching`.
+
+## CRI Sofdec ADX audio transfer unit (movieD)
+
+`src/movieD/cri/sfadxt.c` owns movieD `.text 0x2F120--0x31248`, the
+`SFD_tr_ad_adxt` transfer table, the leading-silence block and the constants
+in `.rodata 0xDF0--0xE58`, and `.bss 0x6A50--0x6A78` (the last player state,
+the last player error and the player creation parameters set by
+`SFD_SetAdxtPara`). It creates the ADXT player of a Sofdec handle, copies the
+demultiplexed ADX stream into its stream joint, aligns the start of the audio
+with the video and reports the audio time. The PS2 build carries the same 59
+unmangled function names in this order and relocations that name the same
+callees. It is C for the same reason as the other CRI Sofdec units. 57 of 59
+functions match; `SFADXT_Create` differs in register assignment and
+`sfadxt_AdjustSync` in register assignment and one register move, so the unit
+stays `NonMatching`.
+
+## CRI Sofdec application audio output unit (movieD)
+
+`src/movieD/cri/sfaoap.c` owns movieD `.text 0x31248--0x31994` and the
+`SFD_tr_ao_auto_p` transfer table in `.rodata 0xE58--0xE90`: the handle
+output pan and volume entry points (`SFD_SetOutPan` and the others) and the
+audio output module that hands decoded audio to an application interface
+(`SFAOAP_*`). It forwards the playback controls to the audio transfer module
+and keeps the prepared and terminated flags of its input buffer. The PS2
+build carries the same 23 unmangled function names in this order and
+relocations that name the same callees. It is C for the same reason as the
+other CRI Sofdec units. All 23 functions match.
+
+## CRI Sofdec buffer unit (movieD)
+
+`src/movieD/cri/sfbuf.c` owns movieD `.text 0x31994--0x3417C`: the eight
+buffers of a Sofdec handle (three stream joint ring buffers, two video frame
+buffers, two audio ring buffers and the user output buffer), their creation
+from the handle parameters (`SFBUF_InitHn`) and the read/write interface the
+transfer modules use. The PS2 build carries the same 52 unmangled function
+names in this order and relocations that name the same callees. It is C for
+the same reason as the other CRI Sofdec units. 46 of 52 functions match; the
+others differ in register assignment or load scheduling, so the unit stays
+`NonMatching`.
+
+## CRI Sofdec memory input unit (movieD)
+
+`src/movieD/cri/sfmem.c` owns movieD `.text 0x374A4--0x375C0` and the
+`SFD_tr_in_mem` transfer table in `.rodata 0x1040--0x1078`: the input module
+of a handle that plays a stream already in memory, which forwards the write
+interface to its output ring buffer and marks that buffer prepared. The PS2
+build carries the same 14 unmangled function names in this order and
+relocations that name the same callees. It is C for the same reason as the
+other CRI Sofdec units. All 14 functions match.
+
+## CRI Sofdec MPEG system demultiplexer unit (movieD)
+
+`src/movieD/cri/sfmps.c` owns movieD `.text 0x375C0--0x3A270`, the
+`SFD_tr_sd_mps` transfer table and the per-packet-type copy table in
+`.rodata 0x1078--0x10C0`, and the library work area in `.bss 0x7F50--0x9768`.
+It is the system-stream transfer module: it decodes MPEG pack, system and
+packet headers through the `MPS_*` parser, routes each packet to the audio,
+video, private-stream or user output ring buffers, handles end codes and
+concatenated playback, and records the stream headers that seeking replays.
+The PS2 build carries the same 58 unmangled function names in this order, the
+`sfmps_CopyPketFn` and `sfmps_libwork` object names, and relocations that name
+the same callees. `MPS_SetErrFn` takes the parser handle as its first argument
+(VERIFIED from the retail callee, which tests and stores through `r3`). It is
+C for the same reason as the other CRI Sofdec units. 51 of 58 functions match.
+`sfmps_ChkFatal` (and `SFMPS_Init`, which inlines it) keep an unfolded compare
+of two constants that no tested source form reproduces without
+`-opt nopropagation`, which degrades other functions of the unit; the inlined
+copies of `sfmps_IsPrepEnd` and `sfmps_CopyUsrSj` in `sfmps_ChkPrepFlg`,
+`sfmps_ProcPrep` and `sfmps_CopyPrvate` differ in register choice or in how
+the inlined result is tested; `sfmps_CopyVideo` lacks one `clrlwi`; and
+`sfmps_DecodeOneUnit` differs only in register assignment.
+
+## CRI SFX Z-buffer and SUD accessor units (movieD)
+
+`src/movieD/cri/sfxzmv.c` owns movieD `.text 0xEAC0--0x10AF4`, `.rodata
+0x8A0--0x958` and the library work area in `.bss 0x630--0x860`: the SFXZ
+module that reads the ZMHDR/ZMVFRM groups of the SFX information tag and
+builds the 16- and 32-bit depth conversion tables of a Z movie.
+`src/movieD/cri/sfxsud.c` owns `.text 0x10AF4--0x10BAC`: the SFX accessors of
+the picture user data (SUD). The PS2 build carries the same 27 `SFXZ_*` and
+`sfxzmv_*` names and the `SFXSUD_*`/`SFX_*` accessors in the reverse of the
+GameCube order (CORROBORATED); the PS2 `SFX_GetTypeInterlace` accessor has no
+GameCube counterpart. They are C for the same reason as the other CRI SFX
+units (`sfxahn.c`, `sfxcnv.c`, `sfxset.c`). `sfxsud.c` matches in full.
+`sfxzmv.c` matches 16 of 27 functions; the table builders keep the entry test
+of each fully unrolled constant-bound loop (`li r0,0; cmpwi r0,9`), the same
+unfolded constant compare as `sfmps_ChkFatal`, which no tested compiler
+version, optimization level or loop form reproduces, and `.rodata` lacks two
+trailing doubles (0.5 and 3.0) that no reconstructed function uses. The
+retail `sfxzmv_MakeOrgZ32TblByCCIR` carries its own copy of the depth-range
+table code rather than calling `sfxzmv_MakeOrgZ32TblByDirect`, which keeps it
+out of line in `sfxzmv_MakeOrgZ32Tbl` (VERIFIED by the retail call graph).
+`SFXZ_GetZfrmRange` stores both fallback values of a missing ZMFDATA group to
+the minimum, and `SFXZ_MakeCnvZ16Tbl`/`SFXZ_MakeCnvZ32Tbl` clear only
+`sizeof` the table pointer; both are retail behavior.
+
+## CRI MPEG system stream parser and memory copy units (movieD)
+
+Five units own the CRI MPS parser that `sfmps.c` drives and the `MEM_*` copy
+helpers that precede it, movieD `.text 0x11FE4--0x13DEC`:
+
+- `src/movieD/cri/mem.c` (`.text 0x11FE4--0x120E4`): the eight `MEM_Copy*`
+  wrappers around `memcpy`.
+- `src/movieD/cri/mpsdec.c` (`.text 0x120E4--0x13114`): `MPS_DecHd` and the
+  pack, system and packet header decoders, which read the header fields with
+  a 32-bit big-endian bit reader, and `MPS_SetPketLenField`.
+- `src/movieD/cri/mpsdel.c` (`.text 0x13114--0x13244`, `.data
+  0x236A8--0x236E0`): `MPS_CheckDelim`, which classifies a start code.
+- `src/movieD/cri/mpsget.c` (`.text 0x13244--0x13498`): the header getters.
+- `src/movieD/cri/mpslib.c` (`.text 0x13498--0x13DEC`, `.rodata
+  0xA30--0xA68`, `.bss 0x4E78--0x4E88`): the library work area, handle pool,
+  error callback and the `CRI MPS/GC Ver.1.669` version string.
+
+The PS2 build carries the same unmangled `MEM_*`, `MPS_*`, `MPSDEC_*`,
+`MPSDEL_*`, `MPSGET_*`, `MPSLIB_*`, `mpsdec_*` and `mpslib_*` function names
+in the reverse of the GameCube order (CORROBORATED); it has no data names, so
+`mpslib_libwork`, `mpslib_vstr` and `mpslib_hn` and the bit-reader macros are
+inferred. They are C for the same reason as the CRI Sofdec units (CRI C
+middleware with unmangled names). `mem.c`, `mpsdel.c` and `mpsget.c` match in
+full. `mpslib.c` matches 18 of 19 functions: `MPS_Init` lacks two dead
+branches that retail keeps after the inlined handle-pool loop. `mpsdec.c`
+matches 7 of 8 functions: `mpsdec_DecSysHd` differs only in register
+assignment, and the first two-bit read of `mpsdec_DecPackHd` uses constant
+shifts, which suggests per-width bit-reader macros (HYPOTHESIS).
+
+## CRI MPV start code and error units (movieD)
+
+`src/movieD/cri/mpvdel.c` owns movieD `.text 0x17230--0x175CC`: the MPEG video
+start code classifier and the forward, backward and copying start code
+searches (`MPV_CheckDelim`, `MPV_BsearchDelim`, `MPV_SearchDelim`,
+`MPV_CopyStm`). `src/movieD/cri/mpverr.c` owns `.text 0x178B8--0x17AE8` and
+the library error information `mpverrinf` in `.bss 0x4F28--0x4F40`
+(`MPVERR_*`, `MPV_SetErrFunc`, `MPV_GetErrInf`, `mpverr_SetCodeSub`). The PS2
+build carries the same unmangled names in the reverse of the GameCube order
+(CORROBORATED); the error codes (`0xFF0302xx`) and the handle offsets are
+VERIFIED from the retail code; `mpverrinf` is the PS2 object name and the unit
+names are inferred. They are C for the same reason as the CRI Sofdec units.
+Both match in full; `MPV_CopyStm`, `MPV_GetErrInf` and `mpverr_SetCodeSub`
+have no caller in the module and are added to the movieD `force_active` list.
+`MPV_CheckDelim` keeps one return through a result variable; with a return per
+branch the configured compiler turns the last test into a branch-free select
+and inlines the function into the searches.
+
+## CRI MPV empty B picture unit (movieD)
+
+`src/movieD/cri/mpvemp.c` owns movieD `.text 0x175CC--0x178B8` and the
+macroblock address increment code table in `.data 0x236E0--0x23728`. The PS2
+build places `MPV_IsEmptyBpic` alone between the `mpvdel` and `mpverr`
+functions, and on the GameCube it follows the reversed `mpvdel` functions
+instead of preceding them, so it is a unit of its own (CORROBORATED). The PS2
+build names the table `mpvemp_mbai`, which gives the file name. The table
+values are the MPEG-1/2 `macroblock_address_increment` codes (VERIFIED against
+the retail data). It is C for the same reason as the CRI Sofdec units and
+matches in full. Its bit reader is the one of `mpsdec.c`; the variable-length
+read keeps a signed length and advances the position before the shift, as the
+retail code does.
+
+## CRI MPV picture decoding and information units (movieD)
+
+`src/movieD/cri/mpvfrm.c` owns movieD `.text 0x17AE8--0x17F70`
+(`MPV_DecodeFrm`, `MPV_SkipFrm`, `MPVFRM_Init`, `MPV_DecodeFrmSj`,
+`MPV_SkipFrmSj`) and `src/movieD/cri/mpvinf.c` owns `.text 0x17F70--0x18188`
+(`MPV_GetPicAtr`, `MPV_GetBitRate`, `MPV_GetVbvBufSiz`, `MPV_GetLinkFlg`).
+The PS2 build carries the same unmangled names; each group appears there in
+the reverse of its GameCube order, while the two groups keep their relative
+order, so they are separate units (CORROBORATED). The error codes and the
+handle offsets are VERIFIED from the retail code; the `mpvinf` file name is
+inferred and the GameCube decoder core they call (`.text 0x18188--0x18A04`
+and others) has no PS2 counterpart and keeps its address names. They are C
+for the same reason as the CRI Sofdec units. `mpvinf.c` matches in full.
+`mpvfrm.c` stays NonMatching: `MPV_DecodeFrm` and `MPVFRM_Init` match, while
+`MPV_DecodeFrmSj`, `MPV_SkipFrm` and `MPV_SkipFrmSj` differ only in register
+assignment (retail gives the handle `r31`, ahead of the locals); declaration
+order, handle copies, loop forms, optimization levels and compiler versions
+1.1 to 2.7 did not reproduce it.
+
+## CRI MPV macroblock layer unit (movieD)
+
+`src/movieD/cri/mpvdec.c` owns movieD `.text 0x13DEC--0x17230`, the bit
+masks, zigzag scan, default intra quantiser matrix and table in
+`.rodata 0xA68--0xB30` and the motion compensation function table and the
+scan and matrix in the inverse DCT order in `.bss 0x4E88--0x4F28`. It
+decodes the slice data of I, P, B and D pictures (macroblock addresses,
+types, quantiser scales, motion vectors and coded block patterns), calls the
+coefficient decoders and the inverse DCT, predicts macroblocks from the
+reference pictures and writes them to the picture and output buffers. The
+PS2 build decodes with its IPU and has no counterpart, so the functions,
+tables and the file name keep address or inferred names (HYPOTHESIS); the
+bit stream syntax follows ISO/IEC 11172-2 and the offsets, flags and table
+layouts are VERIFIED from the retail code. It is C for the same reason as
+the CRI Sofdec units. 25 of 39 functions match; the others differ in
+register assignment, instruction scheduling and two loop guards that the
+configured compiler folds, so the unit stays `NonMatching`.
+
+## CRI MPV header decoding unit (movieD)
+
+`src/movieD/cri/mpvhdec.c` owns movieD `.text 0x18188--0x1A94C` and the
+decoder function tables and user data keywords in `.rodata 0xB30--0xC58`. It
+moves a stream joint to the next start code and decodes the sequence, GOP,
+picture, extension and user data headers in front of a picture: picture
+size, rates and time code, picture type and motion vector ranges, the
+quantiser matrices, the decoder functions selected from them and the user
+data copied to the stream joints and buffer of the handle. The PS2 build
+carries the same unmangled names in the reverse of the GameCube order (its
+`MPVHDEC_Init` has no GameCube code) and the
+`MPV_DecodePicAtrSj` stream joint calls (CORROBORATED); the header layouts
+follow ISO/IEC 11172-2 and 13818-2 and the offsets and error codes are
+VERIFIED from the retail code. The functions below `MPV_GoNextDelimSj`
+(`0x18188--0x188B0`) are defined after it, where the PS2 build places
+`mpvhdec_RecoverSj`: the search for the next start code of a mask that the
+picture and slice loops inline takes that name (HYPOTHESIS), and the slice
+loop, the slice header decoder and the lane move helper are GameCube-only
+and keep address names, as do `fn_17_19818`, `fn_17_198BC` and
+`fn_17_198EC`. The table and `MpvObj` member names are inferred. It is C for
+the same reason as the CRI Sofdec units. 13 of 23 functions match; the
+others differ in register assignment (mostly in the bit reader) and in the
+copies of `mpvhdec_RecoverSj` inlined into its callers, so the unit stays
+`NonMatching`.
+
+## CRI MPV library management unit (movieD)
+
+`src/movieD/cri/mpvlib.c` owns movieD `.text 0x1A94C--0x1BE48`, the version
+string, the default conditions and the `mpvlib_siz_*` sizes in `.rodata
+0xC58--0xD00` and `.bss 0x4F40--0x53B8`. It initializes the MPV library over
+the caller's work area (a pool of 0x2000-byte handles followed by the decoder
+work area that may be locked in the data cache), builds the 0-255 clip table,
+creates and destroys handles and holds the decoding conditions. The PS2 build
+carries the same unmangled function names in the reverse of the GameCube
+order (its `MPV_MoveChunk` has no GameCube code) and the `mpvlib_use_lc`,
+`mpv_clip_0_255_tbl`, `mpv_clip_0_255_base`, `mpvlib_cond_dfl`,
+`mpvlib_iix`, `mpvlib_oix` and `mpvlib_siz_*` object names (CORROBORATED;
+the places of the unreferenced `mpvlib_iix` and `mpvlib_oix` words are a
+HYPOTHESIS). The
+error codes, sizes and offsets are VERIFIED from the retail code; the other
+object names and `fn_17_1ACE8` (GameCube only) are inferred or keep address
+names. The two motion compensation functions at `0x1BE48` and `0x1BF78` are
+reached through the decoder function tables and belong to the next unit. It is
+C for the same reason as the CRI Sofdec units. The cache operations use inline
+assembly: `dcbi` and `dcbz_l` have no intrinsic in the configured compiler,
+and HID2 is read through `r0` into a stack variable as the retail code does.
+22 of 26 functions match. `mpvlib_InitClip0255` and the copy inlined into
+`mpvlib_InitClip` keep the `li r0, 0; cmpwi r0, N` guards in front of their
+constant loops, which `-opt nopropagation` reproduces, but that option breaks
+the folded size checks of `mpvlib_ChkFatal`; `mpvlib_InitWork` and
+`MPV_Destroy` differ only in register assignment and scheduling. The unit
+stays `NonMatching`.
+
+## CRI Sofdec MPEG video transfer unit (movieD)
+
+`src/movieD/cri/sfmpv.c` owns movieD `.text 0x3A270--0x41164`, the
+`SFD_tr_vd_mpv` transfer table, the rounded frame rates and the two
+drop-frame time code tables in `.rodata 0x10C0--0x1160`, and `.bss
+0x9768--0x1B7F8` (the decoder parameters set by `SFD_SetMpvPara` and the
+decoder library work area). It is the video transfer module: it scans the
+video ring buffer for MPEG delimiters, decodes headers and pictures through
+the GameCube MPV decoder, skips late, defective or unwanted pictures,
+rebuilds time codes from PTS or from the previous picture, splits the frame
+buffer area into frames and hands decoded frames to the output side. The PS2
+build carries the same unmangled function names in this order (its
+`sfmpv_ChangePicUd`, `sfmpv_CopyPicUsrInf`, `sfmpv_PeekNextPicUd` and
+`sfmpv_GetVfrmDataFromFrmInf` have no GameCube code), the
+`sfmpv_fps_round`, `sfmpv_conv_29_97` and `sfmpv_conv_59_94` object names,
+and relocations that name the same callees. The two empty functions called by
+`mwPlyAttachM2v` and `mwPlyDetachM2v` keep address names (UNKNOWN). It is C
+for the same reason as the other CRI Sofdec units. 46 of 100 functions match.
+Several functions keep pointer locals (`addi rX, sfd, offset`) and unfolded
+constant compares that the configured compiler folds, the same gap as
+`sfmps_ChkFatal`. `SFMPV_ExecServer` and `SFMPV_GetRead` call
+`sfmpv_ExecServerSub` and `sfmpv_SetFrmInf`, which this source inlines; an
+explicit `-inline level=` option reproduces both calls (HYPOTHESIS for the
+cause) but changes `sftst.c` away from its retail code, so it is not used. The
+other differences are register assignment, scheduling and the unrolled frame
+count loop of `sfmpv_ChkBufSiz`, so the unit stays `NonMatching`.
+
+## CRI Sofdec MPEG video frame pool unit (movieD)
+
+`src/movieD/cri/sfmpvf.c` owns movieD `.text 0x41164--0x415E0`: the frame
+pool of the MPEG video transfer module, which allocates decoded picture
+frames, moves them through the standby, reference and drawing states, and
+picks the next frame to present in time order (`SFMPVF_HoldFrm`,
+`SFMPVF_IsNextFrmReady`). The PS2 build carries the same unmangled function
+names in this order; its `SFMPVF_SearchFrmObj` and `SFMPVF_SearchVfrmData`
+have no GameCube code. The retail callers in the video transfer and playback
+units call the frame count, readiness and termination functions at these
+addresses. It is C for the same reason as the other CRI Sofdec units. All 13
+functions match; `sfmpvf_IsChkFirst` is inlined into every caller and is kept
+by the movieD `force_active` list.
+
+## CRI Sofdec concatenated playback unit (movieD)
+
+`src/movieD/cri/sfcon.c` owns movieD `.text 0x3417C--0x345BC`: the
+concatenated-playback switch (`SFD_SetConcatPlay`), the end-code skip tests,
+the ring of total times at file boundaries (`SFCON_UpdateConcatTime`,
+`SFD_GetTimePerFile`) and the ring of total audio samples. The PS2 build
+carries the same eight unmangled function names in this order and relocations
+that name the same callees. It is C for the same reason as the other CRI
+Sofdec units. All eight functions match.
+
+## CRI Sofdec creation analysis unit (movieD)
+
+`src/movieD/cri/sfcre.c` owns movieD `.text 0x345BC--0x35B60`, its lookup
+tables in `.rodata 0xE90--0xFE8` (picture rates, MPEG audio channels, rates,
+bit rates and frame sizes) and `.bss 0x6A78--0x7B18` (the last MPEG audio
+header, a header record and a stream copy). It inspects the start of a stream
+before a handle is created and reports its kind and parameters
+(`SFD_AnalyCreInf`). The PS2 build carries the same 19 unmangled function
+names in this order, the `sfcre_*` table and `sfcre_aauhdr` object names, and
+relocations that name the `SFD_tr_*` transfer tables it stores. It is C for
+the same reason as the other CRI Sofdec units. 15 of 19 functions match; the
+others differ in register assignment, so the unit stays `NonMatching`.
+
+## CRI Sofdec file header unit (movieD)
+
+`src/movieD/cri/sfhds.c` owns movieD `.text 0x35B60--0x36D60` and the static
+SFH work area in `.bss 0x7B18--0x7D20`. It finds the Sofdec header in the
+first private stream 2 packet, keeps a copy in the handle, and decodes it
+through the SFH library into the handle's header record. The PS2 build carries
+the same 26 unmangled function names in this order and relocations that name
+the SFH callees; the PS2 build calls `sfhds_CallN`, `sfhds_CallS` and
+`sfhds_AnlyUsedStmid` where this build inlines them. It is C for the same
+reason as the other CRI Sofdec units. 25 of 26 functions match;
+`SFHDS_SetHdr` differs only in saved-register assignment, so the unit stays
+`NonMatching`.
+
+## CRI Sofdec SFLIB library unit (movieD)
+
+`src/movieD/cri/sflib.c` owns movieD `.text 0x36D60--0x374A4`, the version
+string in `.rodata 0xFE8--0x1040` and `.bss 0x7D20--0x7F50` (the handle size,
+the last checked handle, the version pointer and `SFLIB_libwork`). It holds
+library initialisation and shutdown (`SFD_Init`, `SFD_Finish`), handle
+validation (`SFLIB_CheckHn`), error recording and callbacks (`SFLIB_SetErr`,
+`SFD_SetErrFn`, `SFD_GetErrInf`) and the critical-section wrappers. The PS2
+build carries the same 22 unmangled function names in this order, the
+`sfd_hn_last`, `sflib_sizeof_sfdhn`, `SFLIB_libwork` and `SFLIB_version_str`
+objects, and relocations that name the callees. It is C for the same reason as
+the other CRI Sofdec units. All 22 functions match; helpers that are only
+inlined are kept through `force_active`. `SFD_Init` addresses the pooled
+`.bss` through the section symbol (mwcc data pooling), which the split retail
+object names `sflib_sizeof_sfdhn`.
+
+## CRI Sofdec pause and speed unit (movieD)
+
+`src/movieD/cri/sfpl2.c` owns movieD `.text 0x415E0--0x41BFC`: pause and
+resume (`SFD_Pause`, `SFD_GetPaStat`, `SFPL2_Pause` and the `sfpl2_*`
+helpers), standby start (`SFD_Standby`, `SFPL2_Standby`), playback speed and
+the audio and video channel setters. The PS2 build carries the same 10
+unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `SFTIM_Pause`, `SFTIM_SetSpeed`,
+`SFAOAP_SetSpeed`, `SFTRN_CallTrtTrif`, `SFSET_SetCond`). It is C for the same
+reason as the other CRI Sofdec units. All 10 functions match; the two helpers
+that are only inlined are kept through `force_active`.
+
+## CRI Sofdec playback control unit (movieD)
+
+`src/movieD/cri/sfply.c` owns movieD `.text 0x41BFC--0x4581C`, the
+`SFPLY_cond_dfl` table in `.rodata 0x1160--0x12F8` and the jump table of
+`sfply_ExecOne` in `.data 0x24368--0x24388`. It holds handle creation, start,
+stop and destruction, the per-handle server state machine and the library
+default conditions (`SFD_Create`, `SFD_Start`, `SFD_Stop`, `SFD_Destroy`,
+`SFD_ExecServer`, `SFPLY_*` and the `sfply_*` helpers). The PS2 build carries
+the same 63 unmangled names in this order, the 404-byte `SFPLY_cond_dfl`
+object, and relocations that name the callees. It is C for the same reason as
+the other CRI Sofdec units. The unit stays `NonMatching`: 54 of 63 functions
+match; the source header lists the open differences, which come from
+automatic inlining decisions.
+
+## CRI Sofdec PTS queue unit (movieD)
+
+`src/movieD/cri/sfpts.c` owns movieD `.text 0x4581C--0x45DCC`: the
+presentation-time-stamp ring queues kept per transfer buffer
+(`SFPTS_InitPtsQue`, `SFD_SetVideoPts`, `SFPTS_WritePtsQue`,
+`SFPTS_ReadPtsQue` and the `sfpts_*` helpers). The PS2 build carries the same
+8 unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `memset`). It is C for the same reason as
+the other CRI Sofdec units. The unit stays `NonMatching`: 6 of 8 functions
+match; the source header lists the open differences.
+
+## CRI Sofdec seek unit (movieD)
+
+`src/movieD/cri/sfsee.c` owns movieD `.text 0x45DCC--0x472E0`: the head
+analysis that finds a stream's byte rate, the file size, total time and byte
+rate setters, and the time/position conversions used for seeking (`SFD_*`,
+`SFSEE_*` and `sfsee_*`). The PS2 build carries the same 31 unmangled names
+in this order, and its relocations name the callees (`SFCON_IsEndcodeSkip`,
+`SFHDS_InitFhd`, `SFHDS_GetMuxVerNum`, `SFPL2_Standby`, `SFPLY_Stop`,
+`SFSET_GetCond`, `SFSET_SetCond`, `SFTIM_InitTtu`, `SFTRN_CallTrSetup`,
+`SFTRN_IsSetup`, `UTY_MemsetDword`, `UTY_MulDiv`). It is C for the same
+reason as the other CRI Sofdec units and is built with `-opt nocse`. The unit
+stays `NonMatching`: 25 of 31 functions match; the source header lists the
+open differences.
+
+## CRI Sofdec settings unit (movieD)
+
+`src/movieD/cri/sfset.c` owns movieD `.text 0x472E0--0x47CBC`: the handle
+and library playback conditions (`SFD_SetCond`, `SFD_GetCond`,
+`SFSET_SetCond`, `SFSET_GetCond` and the `sfset_*` helpers) and the
+information queries of the SFD API (`SFD_GetSvrStat`, `SFD_GetHnStat`,
+`SFD_GetMvInf`, `SFD_GetPlyInf`, `SFD_GetTmrInf`, `SFD_GetTrHn`,
+`SFSET_GetTrHn`, `SFD_GetSofdecHeader`). The PS2 build carries the same 15
+unmangled names in this order, and its relocations name the callees
+(`SFLIB_CheckHn`, `SFLIB_SetErr`, `SFPLY_DecideSvrStat`, `SFTRN_IsSetup`).
+It is C for the same reason as the other CRI Sofdec units. All 15 functions
+match.
+
+## CRI Sofdec time manager unit (movieD)
+
+`src/movieD/cri/sftim.c` owns movieD `.text 0x47CBC--0x4A2AC`, `.rodata
+0x12F8--0x1378` and `.bss 0x1B7F8--0x1B808`: the `SFTIM_*`/`sftim_*` time
+manager and the `SFD_*` time API of a Sofdec handle, the `SFTIM_prate`
+picture-rate table, the local `sftim_tc2time` time-code conversion table and
+the `sftim_*` start-sample variables. The PS2 build carries the same 63
+unmangled function names in this order and the data names, and its
+relocations name the callees (`SFLIB_LockCs`, `SFLIB_UnlockCs`,
+`SFSET_GetCond`, `UTY_CmpTime`, `UTY_MulDiv`). It is C for the same reason
+as the other CRI Sofdec units. The unit stays `NonMatching`: 48 of 63
+functions match; the source header lists the open differences.
+
+## CRI Sofdec transfer manager unit (movieD)
+
+`src/movieD/cri/sftrn.c` owns movieD `.text 0x4A2AC--0x4ABD0`: the
+`SFTRN_*`/`sftrn_*` transfer manager, which initializes the transfer modules,
+connects the handle's transfers and buffers and dispatches calls through each
+module's interface. The PS2 build carries the same 23 unmangled function
+names in this order, and its relocations name the callees (`SFLIB_SetErr`,
+`SFSET_SetCond`). It is C for the same reason as the other CRI Sofdec units.
+All 23 functions match; the helpers that only appear inlined are kept by the
+movieD `force_active` list.
+
+## CRI Sofdec user-data output transfer unit (movieD)
+
+`src/movieD/cri/sfuo.c` owns movieD `.text 0x4ABD0--0x4B0A0` and `.rodata
+0x1378--0x13B0`: `SFD_SetSystemUsrSj`, `SFD_SetUsrSj`, the
+`SFUO_*`/`sfuo_*` user-data output transfer module and its `SFD_tr_uo`
+interface table. The PS2 build carries the same 24 unmangled function names
+in this order and the table name, and its relocations name the callees. It
+is C for the same reason as the other CRI Sofdec units. The unit stays
+`NonMatching`: 23 of 24 functions match, and `SFUO_Create` differs by
+a saved-register swap in its inlined copy of `sfuo_InitInf`.
+
+## CRI Sofdec video-output transfer unit (movieD)
+
+`src/movieD/cri/sfvom.c` owns movieD `.text 0x4B0A0--0x4B444` and `.rodata
+0x13B0--0x13E8`: the `SFVOM_*`/`sfvom_*` manual video-output transfer module
+and its `SFD_tr_vo_manu` interface table. The PS2 build carries the same 19
+unmangled function names and the table name, and its relocations name the
+callees. It is C for the same reason as the other CRI Sofdec units. The unit
+is `Matching`; the five helpers that are only inlined are kept in the
+movieD `force_active` list.
+
+## CRI Sofdec timer statistics unit (movieD)
+
+`src/movieD/cri/sftmr.c` owns movieD `.text 0x4B444--0x4B508`:
+`SFTMR_InitTsum` and `SFTMR_AddTsum`, whose unmangled names the PS2 build
+carries. It is C for the same reason as the other CRI Sofdec units, and its
+two functions repeat `UTY_InitTsum`/`UTY_AddTsum` from `utytmr.c`. The unit
+is `Matching`.
+
+## CRI Sofdec time-stamp tester unit (movieD)
+
+`src/movieD/cri/sftst.c` owns movieD `.text 0x4B508--0x4C828`, `.rodata
+0x13E8--0x1590` and `.bss 0x1B808--0x1B820`: the `SFTST_*` output-time
+adjuster and its `sftst_*`/`SFDEB_InitTst` debug-log helpers. It is C for
+the same reason as the other CRI Sofdec units (CRI C middleware; the PS2
+build carries the same 18 unmangled names, the four `sftst_debout_*`
+globals and `sftst_last`). It is built with `GC/1.3.2r`, like
+`game/cri/adx_dcd.c`, because plain 1.3.2 pools the unit's `.rodata`
+addresses. The unit stays `NonMatching`: 17 of 18 functions match and
+`SFTST_Calc` differs in register allocation only.
+
+## CRI Sofdec stream-header unit (movieD)
+
+`src/movieD/cri/sfh.c` owns movieD `.text 0x4C828--0x4FC4C`, `.rodata
+0x1590--0x1628`, `.data 0x24388--0x243D0` and `.bss 0x1B820--0x1B838`: the
+`SFH_*` parser of the 0x800-byte SFD stream header and its helpers. It is C
+for the same reason as the other CRI Sofdec units (CRI C middleware; the PS2
+build carries the same 60 unmangled names in the reverse order). The unit
+stays `NonMatching`: 52 of 60 functions are word-exact, and the remaining
+differences (a 32-bit byte swap the compiler turns into `stwbrx`, and one
+reused load) are listed in the source.
+
+## CRI utility units (movieD)
+
+`src/movieD/cri/utytime.c` (`.text 0x4FC4C--0x4FCD4`, `.rodata
+0x1628--0x1630`), `utymem.c` (`.text 0x4FCD4--0x4FE10`), `utymdiv.c` (`.text
+0x4FE10--0x4FF74`, `.rodata 0x1630--0x1640`), `utytmr.c` (`.text
+0x4FF74--0x501D4`, `.bss 0x1B838--0x1B848`) and `utygqr.c` (`.text
+0x501D4--0x5023C`) hold the CRI `UTY_*` helpers: time comparison, word copy
+and fill, mul-div, the time-base timer with its running sums, and a GC-only
+save/restore of GQR2..GQR7. They are C for the same reason as the CRI Sofdec
+units (CRI C middleware; the PS2 build carries the same unmangled `UTY_*`
+names). The PS2 build keeps the first four groups in separate places; a
+boundary between `UTY_CmpTime` and `UTY_MulDivRound` is verified by their two
+copies of the int-to-double constant, and `utygqr.c` is separate because
+CodeWarrior emits its asm functions before deferred C functions, so they
+could not follow the timer functions in one unit. The other boundaries and
+all five file names are hypotheses. All five units are `Matching`.
+
+## CRI Sofdec frame unit (movieD)
+
+`src/movieD/cri/mwsffrm.c` owns movieD `.text 0x5023C--0x5157C` and
+`.rodata 0x1640--0x1808`: frame retrieval and release (`mwPlyGetCurFrm`,
+`mwPlyRelCurFrm`), frame-information conversion between the SFD and MWSFD
+records, picture user data and colour-adjustment checks. It is C for the same
+reason as the other CRI Sofdec units: CRI shipped the middleware as a C
+library, its symbols are unmangled, and the PS2 build carries the same
+unmangled names in the reverse order (`-inline deferred`). Language evidence
+is CORROBORATED by the PS2 symbol table; the unit stays `NonMatching` until its
+two remaining functions are exact.
+
+## CRI Sofdec library unit (movieD)
+
+`src/movieD/cri/mwsflib.c` owns movieD `.text 0x57E84--0x5865C`,
+`.rodata 0x2798--0x29A8` and `.bss 0x1BAA0--0x1CD20`: library init and finish
+(`mwPlyInitSfdFx`, `mwPlyFinishSfdFx`), the SFD error callback, the library
+work area and its accessors. It is C for the same reason as the other CRI
+Sofdec units: CRI shipped the middleware as a C library, its symbols are
+unmangled, and the PS2 build carries the same unmangled function and data
+names in the reverse order (`-inline deferred`). Language evidence is
+CORROBORATED by the PS2 symbol table. The unit is `Matching`.
+
+## CRI Sofdec playback-control unit (movieD)
+
+`src/movieD/cri/mwsfd_ply.c` owns movieD `.text 0x5865C--0x59804` and
+`.rodata 0x29A8--0x2C40`: the Sofdec start, stop and pause entry points
+(`mwSfdStartSj`, `mwSfdStartMem`, `mwSfdStartFname`, `mwSfdStop`,
+`mwSfdPause`, `mwPlyStartAfs`) and their helpers. It is C for the same reason
+as the other CRI Sofdec units: CRI shipped the middleware as a C library, its
+symbols are unmangled, and the PS2 build carries the same unmangled names in
+the reverse order (`-inline deferred`). Language evidence is CORROBORATED by
+the PS2 symbol table; the unit stays `NonMatching` until its two remaining
+functions are exact.
+
+## CRI Sofdec decode-server unit (movieD)
+
+`movieD/cri/mwsfsvr.c` (`.text` 0x5ACFC-0x5C0B0, `.rodata` 0x3250-0x3338 of
+movieD) holds the Sofdec decode server: `MWSFSVR_*` thread procedures, the
+server-border flags and the per-handle `mwSfdExecDecSvrHndl` state machine. It
+is a reviewed C boundary for the same reasons as the player API unit above and
+uses `-inline deferred` because its 37 GameCube functions are the exact reverse
+of the PS2 order of the same names, and the GameCube bodies inline helpers that
+the PS2 order defines later (`MWSFSVR_GetHnMwplySvrFlg`,
+`MWSFSVR_CheckForceSvrBdr`, `mwlSfdExecDecSvrPrep`). The unit stays
+`NonMatching`: 28 of 37 functions are word-exact in the build, eight more
+differ only in pooled-string offsets, and those offsets and `mwsfd_ExecSvrHndl`
+come from one inline decision that retail does not make (see the unit comment).
+
+### CRI Sofdec sound-stream unit (movieD)
+
+`movieD/cri/mwsst.c` (`.text` 0x5C0B0-0x5CC3C, `.rodata` 0x3338-0x33B8 and the
+8-byte `mwsstmng` manager at `.data` 0x24528) wraps the SST decoder interface
+table (`MWSST_*`) and the SST work-size helpers. It is a reviewed C boundary
+like the other Sofdec units and uses `-inline deferred`: its 27 GameCube
+functions are the exact reverse of the PS2 order (the GameCube build lacks the
+PS2 `mwPlySetDolbyDigitalCh`), and every wrapper inlines `MWSST_IsEnable` and
+`MWSST_GetIfTbl`, which the PS2 order defines last. The unit is `Matching`:
+all 27 functions, the string pool and `mwsstmng` link back to the retail
+`movieD.rel`. The 21 functions that nothing references after inlining are
+listed under `force_active` so that the linker keeps them.
+
 ### Complete matrix.cpp reconstruction (2026-10-06)
 
 A local PS2 `SLES_519.50` DWARF query with `stdump` identifies `matrix.cpp`

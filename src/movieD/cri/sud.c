@@ -83,10 +83,10 @@ typedef struct SudTail {
 
 extern void fn_17_E89C(void*);
 extern void fn_17_E8B8(void*);
-extern void fn_17_10664(void*, void*);
-extern void fn_17_EB0C(void*);
-extern void fn_17_EB50(void*);
-extern void fn_17_108A8(void*, s32, s32);
+extern void SFXZ_GetZfrmRange(void*, void*);
+extern void SFXZ_GetZclip(void*);
+extern void SFXZ_SetZclip(void*);
+extern void SFXZ_SetTagInf(void*, s32, s32);
 extern void* fn_80221610(void*, const char*, const char*, void*);
 extern s32 strncmp(const char*, const char*, u32);
 extern char* strcat(char*, const char*);
@@ -145,7 +145,7 @@ s32 fn_17_8838(const void* data)
 	return 20;
 }
 
-void fn_17_8850(const u8* data, s32 size, const u8** found, s32* found_size)
+void SUD_SearchSudDat(const u8* data, s32 size, const u8** found, s32* found_size)
 {
 	s32 i;
 	const u8* cursor = data;
