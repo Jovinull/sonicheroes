@@ -20,7 +20,9 @@ typedef struct SfxHandle {
 	void* frame_handle;
 	u32 output_mode;
 	u32 max_alpha;
-	void* tables[10];
+	void* tables[8];
+	const char* picusr; /* 0x58 SUD picture user data (SFX_SetPicUsrDat) */
+	s32 picusrsiz;      /* 0x5C */
 	u32 unk_0x60;
 	u32 unk_0x64;
 } SfxHandle;
@@ -81,10 +83,10 @@ void fn_17_8E9C(SfxHandle*, u32);
 void fn_17_8EA4(void);
 
 /* Imported vendor entry points, including all forwarded argument registers. */
-void fn_17_10664(void*, s32, s32*, s32*);
-void fn_17_EB0C(void*, float*, float*);
-void fn_17_EB50(void*, float, float);
-void fn_17_108A8(void*, s32, s32);
+void SFXZ_GetZfrmRange(void*, s32, s32*, s32*);
+void SFXZ_GetZclip(void*, float*, float*);
+void SFXZ_SetZclip(void*, float, float);
+void SFXZ_SetTagInf(void*, s32, s32);
 void* fn_80221610(void*, const char*, const char*, void*);
 
 #ifdef __cplusplus

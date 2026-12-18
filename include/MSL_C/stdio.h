@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+s32 sprintf(char* destination, const char* format, ...);
 s32 vsprintf(char* destination, const char* format, __va_list arguments);
 
 #ifdef __cplusplus
