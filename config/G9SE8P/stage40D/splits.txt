@@ -531,6 +531,9 @@ rel/fn_16_464C8.cpp:
 rel/fn_16_46804.cpp:
 	.text       start:0x00046804 end:0x00046854
 
+rel/fn_16_46960.cpp:
+	.text       start:0x00046960 end:0x000469A0
+
 rel/fn_16_469A0.cpp:
 	.text       start:0x000469A0 end:0x000469BC
 
