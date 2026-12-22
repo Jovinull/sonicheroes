@@ -7503,6 +7503,7 @@ modules:
     - fn_16_3ED90
     - fn_16_3EE40
     - fn_16_46960
+    - fn_16_46A00
     - Move__10ENEMY_SHOTFv
     - GetDirection__Q210SPSTAGEOBJ13TObjDashpanelFv
     - bobsleighSetPlayerPosition
