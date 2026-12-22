@@ -738,6 +738,9 @@ rel/fn_16_519FC.cpp:
 rel/fn_16_51BF4.cpp:
 	.text       start:0x00051BF4 end:0x00051C2C
 
+rel/fn_16_51C70.cpp:
+	.text       start:0x00051C70 end:0x00051CA4
+
 rel/fn_16_51CA4.cpp:
 	.text       start:0x00051CA4 end:0x00051CDC
 
