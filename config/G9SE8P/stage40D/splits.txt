@@ -612,6 +612,9 @@ rel/fn_16_4CC40.cpp:
 rel/fn_16_4CC9C.cpp:
 	.text       start:0x0004CC9C end:0x0004CD00
 
+rel/fn_16_4CD00.cpp:
+	.text       start:0x0004CD00 end:0x0004CD34
+
 rel/fn_16_4CD34.cpp:
 	.text       start:0x0004CD34 end:0x0004CDD4
 
