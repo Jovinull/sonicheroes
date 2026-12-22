@@ -7495,6 +7495,7 @@ modules:
   splits: config/G9SE8P/stage40D/splits.txt
   force_active:
     - fn_16_34B0
+    - fn_16_1D028
     - Move__10ENEMY_SHOTFv
     - GetDirection__Q210SPSTAGEOBJ13TObjDashpanelFv
     - bobsleighSetPlayerPosition
