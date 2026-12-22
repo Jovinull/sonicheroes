@@ -465,6 +465,9 @@ rel/bobsleigh_set_player_position.cpp:
 rel/fn_16_3ED90.cpp:
 	.text       start:0x0003ED90 end:0x0003EE40
 
+rel/fn_16_3EE40.cpp:
+	.text       start:0x0003EE40 end:0x0003EEE8
+
 rel/fn_16_3F3D4.cpp:
 	.text       start:0x0003F3D4 end:0x0003F49C
 
