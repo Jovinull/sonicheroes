@@ -361,6 +361,9 @@ rel/fn_16_2B370.cpp:
 rel/fn_16_2B670.cpp:
 	.text       start:0x0002B670 end:0x0002B6C0
 
+rel/fn_16_2B754.cpp:
+	.text       start:0x0002B754 end:0x0002B800
+
 rel/fn_16_2DC54.cpp:
 	.text       start:0x0002DC54 end:0x0002DCA4
 
