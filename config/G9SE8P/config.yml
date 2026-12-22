@@ -7494,6 +7494,25 @@ modules:
   symbols: config/G9SE8P/stage40D/symbols.txt
   splits: config/G9SE8P/stage40D/splits.txt
   force_active:
+    - fn_16_34B0
+    - fn_16_1D028
+    - fn_16_1F6E0
+    - fn_16_2B754
+    - fn_16_341BC
+    - fn_16_34E7C
+    - fn_16_3ED90
+    - fn_16_3EE40
+    - fn_16_46960
+    - fn_16_46A00
+    - fn_16_4CB5C
+    - fn_16_4CD00
+    - fn_16_4CDD4
+    - fn_16_4D3E8
+    - fn_16_4D850
+    - fn_16_4DB7C
+    - fn_16_502E8
+    - fn_16_510C4
+    - fn_16_51C70
     - Move__10ENEMY_SHOTFv
     - GetDirection__Q210SPSTAGEOBJ13TObjDashpanelFv
     - bobsleighSetPlayerPosition

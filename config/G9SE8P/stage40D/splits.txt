@@ -63,6 +63,9 @@ rel/fn_16_331C.cpp:
 rel/fn_16_33F0.cpp:
 	.text       start:0x000033F0 end:0x000034B0
 
+rel/fn_16_34B0.cpp:
+	.text       start:0x000034B0 end:0x0000355C
+
 rel/fn_16_355C.cpp:
 	.text       start:0x0000355C end:0x00003618
 
@@ -246,6 +249,9 @@ rel/fn_16_1CEA8.cpp:
 rel/fn_16_1CF7C.cpp:
 	.text       start:0x0001CF7C end:0x0001D028
 
+rel/fn_16_1D028.cpp:
+	.text       start:0x0001D028 end:0x0001D0EC
+
 rel/fn_16_1D3CC.cpp:
 	.text       start:0x0001D3CC end:0x0001D410
 
@@ -275,6 +281,9 @@ rel/fn_16_1F560.cpp:
 
 rel/fn_16_1F634.cpp:
 	.text       start:0x0001F634 end:0x0001F6E0
+
+rel/fn_16_1F6E0.cpp:
+	.text       start:0x0001F6E0 end:0x0001F7A4
 
 rel/fn_16_1FB20.cpp:
 	.text       start:0x0001FB20 end:0x0001FB64
@@ -352,6 +361,9 @@ rel/fn_16_2B370.cpp:
 rel/fn_16_2B670.cpp:
 	.text       start:0x0002B670 end:0x0002B6C0
 
+rel/fn_16_2B754.cpp:
+	.text       start:0x0002B754 end:0x0002B800
+
 rel/fn_16_2DC54.cpp:
 	.text       start:0x0002DC54 end:0x0002DCA4
 
@@ -420,6 +432,9 @@ rel/fn_16_33178.cpp:
 rel/fn_16_33738.cpp:
 	.text       start:0x00033738 end:0x00033788
 
+rel/fn_16_341BC.cpp:
+	.text       start:0x000341BC end:0x000341F0
+
 rel/fn_16_34324.cpp:
 	.text       start:0x00034324 end:0x0003438C
 
@@ -428,6 +443,9 @@ rel/fn_16_347B0.cpp:
 
 rel/fn_16_34A1C.cpp:
 	.text       start:0x00034A1C end:0x00034A6C
+
+rel/fn_16_34E7C.cpp:
+	.text       start:0x00034E7C end:0x00034EB0
 
 rel/fn_16_367DC.cpp:
 	.text       start:0x000367DC end:0x0003682C
@@ -443,6 +461,12 @@ rel/fn_16_3D790.cpp:
 
 rel/bobsleigh_set_player_position.cpp:
 	.text       start:0x0003D944 end:0x0003DB1C
+
+rel/fn_16_3ED90.cpp:
+	.text       start:0x0003ED90 end:0x0003EE40
+
+rel/fn_16_3EE40.cpp:
+	.text       start:0x0003EE40 end:0x0003EEE8
 
 rel/fn_16_3F3D4.cpp:
 	.text       start:0x0003F3D4 end:0x0003F49C
@@ -507,8 +531,14 @@ rel/fn_16_464C8.cpp:
 rel/fn_16_46804.cpp:
 	.text       start:0x00046804 end:0x00046854
 
+rel/fn_16_46960.cpp:
+	.text       start:0x00046960 end:0x000469A0
+
 rel/fn_16_469A0.cpp:
 	.text       start:0x000469A0 end:0x000469BC
+
+rel/fn_16_46A00.cpp:
+	.text       start:0x00046A00 end:0x00046A40
 
 rel/fn_16_46CD0.cpp:
 	.text       start:0x00046CD0 end:0x00046D28
@@ -570,6 +600,9 @@ rel/fn_16_4B1D0.cpp:
 rel/fn_16_4CAC0.cpp:
 	.text       start:0x0004CAC0 end:0x0004CAF4
 
+rel/fn_16_4CB5C.cpp:
+	.text       start:0x0004CB5C end:0x0004CBCC
+
 rel/fn_16_4CBCC.cpp:
 	.text       start:0x0004CBCC end:0x0004CC40
 
@@ -579,17 +612,32 @@ rel/fn_16_4CC40.cpp:
 rel/fn_16_4CC9C.cpp:
 	.text       start:0x0004CC9C end:0x0004CD00
 
+rel/fn_16_4CD00.cpp:
+	.text       start:0x0004CD00 end:0x0004CD34
+
 rel/fn_16_4CD34.cpp:
 	.text       start:0x0004CD34 end:0x0004CDD4
 
+rel/fn_16_4CDD4.cpp:
+	.text       start:0x0004CDD4 end:0x0004CE14
+
+rel/fn_16_4D3E8.cpp:
+	.text       start:0x0004D3E8 end:0x0004D444
+
 rel/fn_16_4D7D8.cpp:
 	.text       start:0x0004D7D8 end:0x0004D850
+
+rel/fn_16_4D850.cpp:
+	.text       start:0x0004D850 end:0x0004D89C
 
 rel/fn_16_4D9E4.cpp:
 	.text       start:0x0004D9E4 end:0x0004DA40
 
 rel/fn_16_4DAFC.cpp:
 	.text       start:0x0004DAFC end:0x0004DB7C
+
+rel/fn_16_4DB7C.cpp:
+	.text       start:0x0004DB7C end:0x0004DC18
 
 rel/fn_16_4DC54.cpp:
 	.text       start:0x0004DC54 end:0x0004DCE0
@@ -645,6 +693,9 @@ rel/fn_16_50200.cpp:
 rel/fn_16_50238.cpp:
 	.text       start:0x00050238 end:0x000502E8
 
+rel/fn_16_502E8.cpp:
+	.text       start:0x000502E8 end:0x00050320
+
 rel/fn_16_50320.cpp:
 	.text       start:0x00050320 end:0x00050398
 
@@ -656,6 +707,9 @@ rel/fn_16_50DA8.cpp:
 
 rel/fn_16_51060.cpp:
 	.text       start:0x00051060 end:0x000510C4
+
+rel/fn_16_510C4.cpp:
+	.text       start:0x000510C4 end:0x000510F8
 
 rel/fn_16_510F8.cpp:
 	.text       start:0x000510F8 end:0x00051140
@@ -683,6 +737,9 @@ rel/fn_16_519FC.cpp:
 
 rel/fn_16_51BF4.cpp:
 	.text       start:0x00051BF4 end:0x00051C2C
+
+rel/fn_16_51C70.cpp:
+	.text       start:0x00051C70 end:0x00051CA4
 
 rel/fn_16_51CA4.cpp:
 	.text       start:0x00051CA4 end:0x00051CDC
